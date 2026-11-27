@@ -1,0 +1,19 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ spec.title|default:"Chart" }} · Text to AR/VR</title>
+  <link rel="icon" href="{% static 'core/cube-logo.png' %}">
+  <link rel="stylesheet" href="{% static 'viewer/viewer.css' %}">
+  <script type="importmap">
+  {"imports": {"three": "{{ three_module_url }}", "three/addons/": "{{ three_addons_url }}"}}
+  </script>
+</head>
+<body>
+  {{ spec|json_script:"spec-data" }}
+  <div id="viewer-root" data-save-url="{{ save_url }}" data-csrf="{{ csrf_token }}"></div>
+  <a href="{% url 'index' %}" style="position:fixed;left:12px;top:10px;z-index:5;color:#c7d2fe;font:14px Inter,system-ui;text-decoration:none;background:rgba(15,23,42,.7);padding:6px 10px;border-radius:8px">← New chart</a>
+  <script type="module" src="{% static 'viewer/app.js' %}"></script>
+</body>
+</html>

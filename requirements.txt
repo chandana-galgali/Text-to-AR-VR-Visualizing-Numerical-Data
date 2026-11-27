@@ -1,0 +1,12 @@
+# Web app
+Django>=5.2,<7
+
+# Only needed to rebuild the knowledge base from data/raw/ogd_dataset.xlsx
+openpyxl>=3.1
+
+# Tests
+pytest>=8
+
+# Not a pip package: install Ollama from https://ollama.com, then
+#   ollama pull llama3.2
+#   ollama pull nomic-embed-text   (only for RAG_EMBEDDINGS=ollama)

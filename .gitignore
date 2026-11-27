@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Local config / secrets
+.env
+
+# Django runtime artefacts
+webapp/db.sqlite3
+webapp/staticfiles/
+
+# Caches the app regenerates
+data/knowledge_base/embeddings_*.json
+chroma_db/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Local copy of three.js made by scripts/vendor_threejs.py (re-download any time)
+webapp/core/static/vendor/
+
+# Labelling working files (re-creatable with scripts/ogd_collect.py)
+data/labeling/candidates.json

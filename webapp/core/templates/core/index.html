@@ -1,0 +1,87 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Text to AR/VR Visualization</title>
+  <link rel="icon" href="{% static 'core/cube-logo.png' %}">
+  <link rel="stylesheet" href="{% static 'core/index.css' %}">
+</head>
+<body>
+  <main class="card">
+    <header class="head">
+      <img src="{% static 'core/cube-logo.png' %}" alt="" width="48" height="48">
+      <div>
+        <h1>Text to AR/VR Visualization</h1>
+        <p>Describe some numbers in plain English. An LLM turns them into a table, a RAG model trained on
+           Open Government Data picks the chart and axes, and you explore it on screen, in VR or in AR.</p>
+      </div>
+    </header>
+
+    <label for="text" class="lbl">Your description</label>
+    <textarea id="text" placeholder="e.g. Rice yield was 2.4 t/ha in 2018, 2.6 in 2019, 2.5 in 2020 and 2.9 in 2021."></textarea>
+
+    <div class="examples">
+      <span>Try:</span>
+      {% for ex in examples %}<button type="button" class="chip" data-text="{{ ex }}">{{ ex|truncatechars:42 }}</button>{% endfor %}
+    </div>
+
+    <div class="controls">
+      <label>Chart <select id="chart"><option value="auto">let the model choose</option><option value="bar">bar</option>
+        <option value="line">line</option></select></label>
+      <button id="go" class="go">Generate 3D chart</button>
+    </div>
+    <div id="status" class="status" role="status"></div>
+    <p id="health" class="health">Checking the model…</p>
+
+    {% if recent %}
+    <section class="recent">
+      <h2>Recent charts</h2>
+      <ul>{% for v in recent %}
+        <li><a href="{% url 'viewer' v.pk %}"><span class="tag tag-{{ v.chart_type }}">{{ v.chart_type }}</span>
+          {{ v.spec.title|default:v.input_text|truncatechars:70 }}</a></li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </main>
+  <footer>Chandana Galgali · Prachi Gandhi · Mahek Thakkar · Harsh Singwi — K. J. Somaiya College of Engineering</footer>
+
+<script>
+const $ = (id) => document.getElementById(id);
+document.querySelectorAll('.chip').forEach((b) => b.onclick = () => { $('text').value = b.dataset.text; $('text').focus(); });
+
+fetch('{% url "api_health" %}').then((r) => r.json()).then((h) => {
+  $('health').textContent = h.ollama.reachable
+    ? `LLM: ${h.ollama.model} via Ollama · RAG: ${h.knowledge_base_examples} examples (${h.retrieval})`
+    : `Ollama not reachable at ${h.ollama.host} – using the offline rule-based extractor. Start Ollama for best results.`;
+  $('health').className = 'health ' + (h.ollama.reachable ? 'ok' : 'warn');
+}).catch(() => { $('health').textContent = ''; });
+
+async function go() {
+  const text = $('text').value.trim();
+  if (!text) { show('Please describe some numbers first.', 'err'); return; }
+  $('go').disabled = true;
+  show('Extracting the table and retrieving similar OGD charts…', 'busy');
+  try {
+    const res = await fetch('{% url "api_analyze" %}', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, chart_type: $('chart').value }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.statusText);
+    const s = data.spec;
+    show(`<b>${s.chart_type.toUpperCase()}</b> chart · X = ${escapeHtml(s.x.label)} · ${s.x.values.length} points · extracted by ${s.extraction.method}. Opening…`, 'ok');
+    setTimeout(() => { location.href = data.url; }, 600);
+  } catch (err) {
+    show('Could not build a chart: ' + escapeHtml(err.message), 'err');
+  } finally {
+    $('go').disabled = false;
+  }
+}
+$('go').onclick = go;
+$('text').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) go(); });
+function show(html, kind) { const s = $('status'); s.innerHTML = html; s.className = 'status ' + kind; }
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# Extra packages for running the Django app on a server (Render, Railway, a VPS, ...)
+-r requirements.txt
+gunicorn>=22
+whitenoise>=6.6

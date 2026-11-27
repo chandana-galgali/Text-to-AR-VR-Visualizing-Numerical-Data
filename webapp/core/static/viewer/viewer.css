@@ -1,0 +1,53 @@
+:root { --bg: #0b1120; --panel: #111827; --line: #1f2937; --text: #e5e7eb; --muted: #94a3b8; --accent: #6366f1; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: Inter, "Segoe UI", system-ui, sans-serif; }
+#viewer-root { position: fixed; inset: 0; display: grid; grid-template-columns: 1fr 360px; }
+.v-stage { position: relative; overflow: hidden; }
+.v-stage canvas { position: relative; z-index: 1; display: block; width: 100%; height: 100%; }
+.v-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.v-side { background: var(--panel); border-left: 1px solid var(--line); padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.v-title { width: 100%; background: transparent; color: #f8fafc; border: 1px solid transparent; border-radius: 8px; font-size: 17px; font-weight: 600; padding: 6px; }
+.v-title:hover, .v-title:focus { border-color: var(--line); outline: none; }
+.v-xr { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+.v-xr-note { color: var(--muted); font-size: 12px; margin: 0; line-height: 1.4; }
+.v-btn { background: #1e293b; color: var(--text); border: 1px solid #334155; border-radius: 8px; padding: 8px 10px; cursor: pointer; font: inherit; }
+.v-btn:hover { border-color: #64748b; }
+.v-primary { background: var(--accent); border-color: var(--accent); color: white; }
+.v-muted { opacity: 0.55; }
+.v-small { padding: 4px 8px; font-size: 12px; }
+.v-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.v-lbl { color: var(--muted); width: 44px; }
+.v-seg { display: inline-flex; border: 1px solid #334155; border-radius: 8px; overflow: hidden; }
+.v-seg button { background: transparent; color: var(--text); border: 0; padding: 6px 14px; cursor: pointer; font: inherit; }
+.v-seg button.on { background: var(--accent); color: white; }
+.v-seg button:disabled { color: #475569; cursor: not-allowed; }
+select, .v-step { background: #0f172a; color: var(--text); border: 1px solid #334155; border-radius: 6px; padding: 5px; font: inherit; }
+.v-step { width: 90px; }
+.v-chip { display: inline-flex; align-items: center; gap: 5px; background: #0f172a; border: 1px solid #334155; border-radius: 999px; padding: 3px 9px; font-size: 12px; cursor: pointer; }
+.v-chip i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.v-sel { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; color: var(--muted); min-height: 54px; }
+.v-sel b { color: #f8fafc; }
+.v-big { font-size: 22px; color: #a5b4fc; font-weight: 600; }
+details { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+summary { cursor: pointer; color: #c7d2fe; font-weight: 600; }
+.v-why ul, .v-why ol { padding-left: 18px; margin: 6px 0; color: #cbd5e1; }
+.v-why li { margin: 3px 0; line-height: 1.35; }
+.v-nb small { color: var(--muted); }
+.v-warn li { color: #fbbf24; }
+.v-table-wrap { max-height: 280px; overflow: auto; margin-top: 6px; }
+#v-table { border-collapse: collapse; width: 100%; font-size: 12px; }
+#v-table th { position: sticky; top: 0; background: var(--panel); text-align: left; color: var(--muted); font-weight: 500; padding: 4px; }
+#v-table td { padding: 2px 4px; border-top: 1px solid var(--line); white-space: nowrap; }
+#v-table input[type=number] { width: 86px; background: #0f172a; color: var(--text); border: 1px solid #1f2937; border-radius: 4px; padding: 3px; }
+#v-table tr.off td { opacity: 0.4; }
+#v-table tr.hl td { background: rgba(99, 102, 241, 0.25); }
+.v-flash { color: #fbbf24; min-height: 18px; margin: 0; }
+.v-ar-overlay { position: fixed; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 16px; font-family: Inter, system-ui, sans-serif; }
+.v-ar-overlay[hidden] { display: none; }
+.v-ar-hint { pointer-events: none; margin: 0; background: rgba(2, 6, 23, 0.75); color: white; padding: 10px 12px; border-radius: 10px; font-size: 15px; }
+.v-ar-bar { pointer-events: auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.v-ar-bar button { background: rgba(15, 23, 42, 0.85); color: white; border: 1px solid #475569; border-radius: 10px; padding: 12px 14px; font-size: 16px; }
+@media (max-width: 800px) {
+  #viewer-root { grid-template-columns: 1fr; grid-template-rows: 55vh 1fr; }
+  .v-side { border-left: 0; border-top: 1px solid var(--line); }
+}

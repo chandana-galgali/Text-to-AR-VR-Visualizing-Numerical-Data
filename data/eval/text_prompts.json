@@ -1,0 +1,580 @@
+{
+ "_readme": "End-to-end test prompts: free text in, expected table + chart type out. 'live-demo' prompts are the ones the team used in the original live demo (from 'Live Demo-User Prompts.xlsx' in git history). 'handwritten' prompts were written for this evaluation BEFORE the rule-based extractor was tuned; chart-type labels follow standard practice (time on X -> line, categories -> bar). Values are listed in the order they appear on the X axis. The project supports bar and line charts only; prompts originally labelled 'pie' (parts of a whole) were relabelled 'bar', the standard alternative for categorical data.",
+ "prompts": [
+  {
+   "id": "live-1",
+   "source": "live-demo",
+   "text": "I conducted a survey among 100 students to find out their favorite programming language. The results are as follows: 35 students prefer Python, 25 prefer Java, 20 prefer C++, 10 prefer JavaScript. Please convert this data into a structured table and give me the whole table in json format.",
+   "gold": {
+    "chart_type": "bar",
+    "x_kind": "categorical",
+    "x": [
+     "Python",
+     "Java",
+     "C++",
+     "JavaScript"
+    ],
+    "y": [
+     35,
+     25,
+     20,
+     10
+    ]
+   }
+  },
+  {
+   "id": "live-2",
+   "source": "live-demo",
+   "text": "I asked 80 students to rate their preferred method of learning. The results were: 30 prefer video tutorials, 20 prefer reading textbooks, 15 prefer live classes, 10 prefer group study, and 5 chose other methods. Please convert this data into a structured table and give me the whole table in json format.",
+   "gold": {
+    "chart_type": "bar",
+    "x_kind": "categorical",
+    "x": [
+     "video tutorials",
+     "reading textbooks",
+     "live classes",
+     "group study",
+     "other methods"
+    ],
+    "y": [
+     30,
+     20,
+     15,
+     10,
+     5
+    ]
+   }
+  },
+  {
+   "id": "live-3",
+   "source": "live-demo",
+   "text": "A survey of 60 customers on preferred shopping platforms gave these results: 25 prefer Amazon, 15 prefer Flipkart, 10 prefer Myntra, 5 prefer local stores, and 5 use other platforms. Please convert this data into a structured table and give me the whole table in json format.",
+   "gold": {
+    "chart_type": "bar",
+    "x_kind": "categorical",
+    "x": [
+     "Amazon",
+     "Flipkart",
+     "Myntra",
+     "local stores",
+     "other platforms"
+    ],
+    "y": [
+     25,
+     15,
+     10,
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "id": "live-4",
+   "source": "live-demo",
+   "text": "I analyzed the monthly savings of 5 individuals over 6 months. The savings (in thousands) were: January - 5, February - 6, March - 4, April - 7, May - 8, June - 6. Please convert this data into a structured table and give me the whole table in json format.",
+   "gold": {
+    "chart_type": "line",
+    "x_kind": "temporal",
+    "x": [
+     "January",
+     "February",
+     "March",
+     "April",
+     "May",
+     "June"
+    ],
+    "y": [
+     5,
+     6,
+     4,
+     7,
+     8,
+     6
+    ]
+   }
+  },
+  {
+   "id": "live-5",
+   "source": "live-demo",
+   "text": "I surveyed 100 people on their primary method of reducing carbon footprint. The responses were: 30 use public transport, 25 practice recycling, 20 reduce energy usage at home, 15 follow a plant-based diet, and 10 use solar energy. Please convert this data into a structured table and give me the whole table in json format.",
+   "gold": {
+    "chart_type": "bar",
+    "x_kind": "categorical",
+    "x": [
+     "public transport",
+     "recycling",
+     "energy usage at home",
+     "plant-based diet",
+     "solar energy"
+    ],
+    "y": [
+     30,
+     25,
+     20,
+     15,
+     10
+    ]
+   }
+  },
+  {
+   "id": "hw-01",
+   "source": "handwritten",
+   "text": "The wheat yield of our farm in 2010 was 42%, in 2011 it was 47%, in 2012 it was 45%, in 2013 it was 51% and in 2014 it was 55%.",
+   "gold": {
+    "chart_type": "line",
+    "x_kind": "temporal",
+    "x": [
+     "2010",
+     "2011",
+     "2012",
+     "2013",
+     "2014"
+    ],
+    "y": [
+     42,
+     47,
+     45,
+     51,
+     55
+    ]
+   }
+  },
+  {
+   "id": "hw-02",
+   "source": "handwritten",
+   "text": "State-wise number of new primary schools opened in 2023: Maharashtra 120, Gujarat 85, Karnataka 96, Kerala 40, Rajasthan 110.",
+   "gold": {
+    "chart_type": "bar",
+    "x_kind": "categorical",
+    "x": [
+     "Maharashtra",
+     "Gujarat",
+     "Karnataka",
+     "Kerala",
+     "Rajasthan"
+    ],
+    "y": [
+     120,
+     85,
+     96,
+     40,
+     110
+    ]
+   }
+  },
+  {
+   "id": "hw-03",
+   "source": "handwritten",
+   "text": "Rainfall recorded in Pune (in mm): June: 180, July: 260, August: 210, September: 150, October: 70.",
+   "gold": {
+    "chart_type": "line",
+    "x_kind": "temporal",
+    "x": [
+     "June",
+     "July",
+     "August",
+     "September",
+     "October"
+    ],
+    "y": [
+     180,
+     260,
+     210,
+     150,
+     70
+    ]
+   }
+  },
+  {
+   "id": "hw-04",
+   "source": "handwritten",
+   "text": "The company's market share in the smartphone segment is split as follows: Samsung 28%, Xiaomi 22%, Vivo 18%, Oppo 14% and others 18%.",
+   "gold": {
+    "chart_type": "bar",
+    "x_kind": "categorical",
+    "x": [
+     "Samsung",
+     "Xiaomi",
+     "Vivo",
+     "Oppo",
+     "others"
+    ],
+    "y": [
+     28,
+     22,
+     18,
+     14,
+     18
+    ]
+   }
+  },
+  {
+   "id": "hw-05",
+   "source": "handwritten",
+   "text": "Student enrolment grew steadily: 73,391 in 2019-20, 90,520 in 2020-21, 1,05,463 in 2021-22, 1,13,275 in 2022-23 and 1,23,841 in 2023-24.",
+   "gold": {
+    "chart_type": "line",
+    "x_kind": "temporal",
+    "x": [
+     "2019-20",
+     "2020-21",
+     "2021-22",
+     "2022-23",
+     "2023-24"
+    ],
+    "y": [
+     73391,
+     90520,
+     105463,
+     113275,
+     123841
+    ]
+   }
+  },
+  {
+   "id": "hw-06",
+   "source": "handwritten",
+   "text": "Number of medals won by each house at the sports meet - Red: 14, Blue: 19, Green: 11, Yellow: 16.",
+   "gold": {
+    "chart_type": "bar",
+    "x_kind": "categorical",
+    "x": [
+     "Red",
+     "Blue",
+     "Green",
+     "Yellow"
+    ],
+    "y": [
+     14,
+     19,
+     11,
+     16
+    ]
+   }
+  },
+  {
+   "id": "hw-07",
+   "source": "handwritten",
+   "text": "Our household budget of Rs. 50,000 is allocated as: rent 20000, food 12000, transport 6000, savings 8000, entertainment 4000.",
+   "gold": {
+    "chart_type": "bar",
+    "x_kind": "categorical",
+    "x": [
+     "rent",
+     "food",
+     "transport",
+     "savings",
+     "entertainment"
+    ],
+    "y": [
+     20000,
+     12000,
+     6000,
+     8000,
+     4000
+    ]
+   }
+  },
+  {
+   "id": "hw-08",
+   "source": "handwritten",
+   "text": "Website visitors per quarter: Q1 2024 had 12,500 visitors, Q2 2024 had 15,200, Q3 2024 had 14,800 and Q4 2024 had 18,900.",
+   "gold": {
+    "chart_type": "line",
+    "x_kind": "temporal",
+    "x": [
+     "Q1 2024",
+     "Q2 2024",
+     "Q3 2024",
+     "Q4 2024"
+    ],
+    "y": [
+     12500,
+     15200,
+     14800,
+     18900
+    ]
+   }
+  },
+  {
+   "id": "hw-09",
+   "source": "handwritten",
+   "text": "Average marks scored by students in each subject were Mathematics 72, Physics 68, Chemistry 75, Biology 81 and English 79.",
+   "gold": {
+    "chart_type": "bar",
+    "x_kind": "categorical",
+    "x": [
+     "Mathematics",
+     "Physics",
+     "Chemistry",
+     "Biology",
+     "English"
+    ],
+    "y": [
+     72,
+     68,
+     75,
+     81,
+     79
+    ]
+   }
+  },
+  {
+   "id": "hw-10",
+   "source": "handwritten",
+   "text": "India's gross tax revenue (Rs lakh crore) was 20.1 in 2019-20, 20.3 in 2020-21, 27.1 in 2021-22, 30.5 in 2022-23 and 34.6 in 2023-24.",
+   "gold": {
+    "chart_type": "line",
+    "x_kind": "temporal",
+    "x": [
+     "2019-20",
+     "2020-21",
+     "2021-22",
+     "2022-23",
+     "2023-24"
+    ],
+    "y": [
+     20.1,
+     20.3,
+     27.1,
+     30.5,
+     34.6
+    ]
+   }
+  },
+  {
+   "id": "hw-11",
+   "source": "handwritten",
+   "text": "Out of 200 employees surveyed about their commute, 90 travel by metro, 50 by bus, 40 drive their own car and 20 walk.",
+   "gold": {
+    "chart_type": "bar",
+    "x_kind": "categorical",
+    "x": [
+     "metro",
+     "bus",
+     "own car",
+     "walk"
+    ],
+    "y": [
+     90,
+     50,
+     40,
+     20
+    ]
+   }
+  },
+  {
+   "id": "hw-12",
+   "source": "handwritten",
+   "text": "Electricity consumption of the hostel in kWh: Monday = 410, Tuesday = 395, Wednesday = 430, Thursday = 420, Friday = 380, Saturday = 300, Sunday = 280.",
+   "gold": {
+    "chart_type": "line",
+    "x_kind": "temporal",
+    "x": [
+     "Monday",
+     "Tuesday",
+     "Wednesday",
+     "Thursday",
+     "Friday",
+     "Saturday",
+     "Sunday"
+    ],
+    "y": [
+     410,
+     395,
+     430,
+     420,
+     380,
+     300,
+     280
+    ]
+   }
+  },
+  {
+   "id": "hw-13",
+   "source": "handwritten",
+   "text": "Population of major metro cities in millions: Mumbai 20.7, Delhi 32.9, Bengaluru 13.6, Chennai 11.8, Kolkata 15.3, Hyderabad 10.8.",
+   "gold": {
+    "chart_type": "bar",
+    "x_kind": "categorical",
+    "x": [
+     "Mumbai",
+     "Delhi",
+     "Bengaluru",
+     "Chennai",
+     "Kolkata",
+     "Hyderabad"
+    ],
+    "y": [
+     20.7,
+     32.9,
+     13.6,
+     11.8,
+     15.3,
+     10.8
+    ]
+   }
+  },
+  {
+   "id": "hw-14",
+   "source": "handwritten",
+   "text": "Rice production in the district rose from 320 tonnes in 2015 to 350 tonnes in 2016, then 410 tonnes in 2017, 390 tonnes in 2018 and 450 tonnes in 2019.",
+   "gold": {
+    "chart_type": "line",
+    "x_kind": "temporal",
+    "x": [
+     "2015",
+     "2016",
+     "2017",
+     "2018",
+     "2019"
+    ],
+    "y": [
+     320,
+     350,
+     410,
+     390,
+     450
+    ]
+   }
+  },
+  {
+   "id": "hw-15",
+   "source": "handwritten",
+   "text": "Show the following as a bar chart. Sales by region: North 340 units, South 410 units, East 280 units, West 375 units.",
+   "gold": {
+    "chart_type": "bar",
+    "x_kind": "categorical",
+    "x": [
+     "North",
+     "South",
+     "East",
+     "West"
+    ],
+    "y": [
+     340,
+     410,
+     280,
+     375
+    ]
+   }
+  },
+  {
+   "id": "hw-16",
+   "source": "handwritten",
+   "text": "Share of energy generation by source in 2023: coal 70%, hydro 9%, wind 5%, solar 8%, nuclear 3% and others 5%.",
+   "gold": {
+    "chart_type": "bar",
+    "x_kind": "categorical",
+    "x": [
+     "coal",
+     "hydro",
+     "wind",
+     "solar",
+     "nuclear",
+     "others"
+    ],
+    "y": [
+     70,
+     9,
+     5,
+     8,
+     3,
+     5
+    ]
+   }
+  },
+  {
+   "id": "hw-17",
+   "source": "handwritten",
+   "text": "Number of patients treated at the clinic each month: Jan 230, Feb 210, Mar 260, Apr 245, May 300, Jun 280.",
+   "gold": {
+    "chart_type": "line",
+    "x_kind": "temporal",
+    "x": [
+     "Jan",
+     "Feb",
+     "Mar",
+     "Apr",
+     "May",
+     "Jun"
+    ],
+    "y": [
+     230,
+     210,
+     260,
+     245,
+     300,
+     280
+    ]
+   }
+  },
+  {
+   "id": "hw-18",
+   "source": "handwritten",
+   "text": "Funds released to states under the scheme (Rs crore): Bihar - 89.7, Odisha - 132.4, Assam - 76.2, Jharkhand - 64.9, Chhattisgarh - 101.3.",
+   "gold": {
+    "chart_type": "bar",
+    "x_kind": "categorical",
+    "x": [
+     "Bihar",
+     "Odisha",
+     "Assam",
+     "Jharkhand",
+     "Chhattisgarh"
+    ],
+    "y": [
+     89.7,
+     132.4,
+     76.2,
+     64.9,
+     101.3
+    ]
+   }
+  },
+  {
+   "id": "hw-19",
+   "source": "handwritten",
+   "text": "Year-wise number of startups recognised: 2018: 8,600, 2019: 11,200, 2020: 14,000, 2021: 20,000, 2022: 26,500.",
+   "gold": {
+    "chart_type": "line",
+    "x_kind": "temporal",
+    "x": [
+     "2018",
+     "2019",
+     "2020",
+     "2021",
+     "2022"
+    ],
+    "y": [
+     8600,
+     11200,
+     14000,
+     20000,
+     26500
+    ]
+   }
+  },
+  {
+   "id": "hw-20",
+   "source": "handwritten",
+   "text": "In a class poll, 12 students voted for cricket, 8 voted for football, 6 voted for badminton and 4 voted for chess.",
+   "gold": {
+    "chart_type": "bar",
+    "x_kind": "categorical",
+    "x": [
+     "cricket",
+     "football",
+     "badminton",
+     "chess"
+    ],
+    "y": [
+     12,
+     8,
+     6,
+     4
+    ]
+   }
+  }
+ ]
+}

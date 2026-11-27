@@ -1,0 +1,21 @@
+# One-click deploy on Render.com: New + > Blueprint > pick this repository.
+# Free plan: the service sleeps after ~15 minutes idle (first request then takes ~1 minute),
+# and the SQLite database is reset on every deploy/restart.
+services:
+  - type: web
+    name: text-to-ar-vr
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-deploy.txt && cd webapp && python manage.py collectstatic --noinput
+    startCommand: cd webapp && python manage.py migrate --noinput && gunicorn visualizer.wsgi --bind 0.0.0.0:$PORT --timeout 120
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: localhost
+      - key: USE_LLM
+        value: "0"   # no Ollama on Render; set to 1 and OLLAMA_HOST=<your Ollama URL> if you have one
