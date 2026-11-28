@@ -3,9 +3,10 @@
 // (see tests/js/chart-model.test.mjs). Units are metres in "chart space":
 // X runs left->right across `width`, Y up from 0 to `height`, Z towards the viewer.
 
+// Series colours tuned for the dark navy stage (periwinkle first, marigold second).
 export const PALETTE = [
-  '#4E79A7', '#F28E2B', '#59A14F', '#E15759', '#76B7B2',
-  '#EDC948', '#B07AA1', '#FF9DA7', '#9C755F', '#BAB0AC',
+  '#8EA2FF', '#F2A33A', '#3CC3A0', '#FF7A8A', '#5BC0EB',
+  '#C3A6FF', '#E6C15A', '#7FD48A', '#A3ACC4', '#FF9F6B',
 ];
 
 export function niceNumber(range, round) {

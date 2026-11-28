@@ -4,7 +4,9 @@
 ``{bar, line}``:
 
 * **retrieval**  (weight 0.35) - similarity-weighted vote of the k nearest
-  knowledge-base examples;
+  knowledge-base examples, **class-balanced**: each vote is divided by how
+  common that chart type is in the knowledge base, so a knowledge base with
+  many more bar examples than line examples does not drown out line charts;
 * **structure**  (weight 0.45) - visualisation conventions applied to the
   table profile (time on X -> line; categories on X -> bar);
 * **text cues**  (weight 0.20) - trend words favour line, comparison words
@@ -75,28 +77,39 @@ def text_scores(p: Profile) -> Dict[str, float]:
     return _normalise(s)
 
 
-def retrieval_scores(neighbors: Sequence[Neighbor]) -> Dict[str, float]:
+def class_weights(examples: Sequence[Example]) -> Dict[str, float]:
+    """Inverse-frequency weights so each chart type has the same total vote in the knowledge base
+    (bar 150 / line 50 -> bar 0.67, line 2.0).  Classes missing from the knowledge base get 1.0."""
+    counts = {c: sum(1 for e in examples if e.chart_type == c) for c in CHARTS}
+    present = [c for c in CHARTS if counts[c]]
+    total = sum(counts.values())
+    return {c: (total / (len(present) * counts[c]) if counts[c] else 1.0) for c in CHARTS}
+
+
+def retrieval_scores(neighbors: Sequence[Neighbor], weights: Optional[Dict[str, float]] = None) -> Dict[str, float]:
     s = {c: 0.0 for c in CHARTS}
     for n in neighbors:
         if n.example.chart_type in s:
-            s[n.example.chart_type] += max(n.similarity, 0.0)
+            s[n.example.chart_type] += max(n.similarity, 0.0) * (weights or {}).get(n.example.chart_type, 1.0)
     return _normalise(s)
 
 
 class Recommender:
     def __init__(self, examples: Optional[Sequence[Example]] = None, retriever: Optional[Retriever] = None,
-                 k: int = 5, weights: Optional[Dict[str, float]] = None):
+                 k: int = 5, weights: Optional[Dict[str, float]] = None, balance: bool = True):
         self.examples = list(examples) if examples is not None else list(load_examples())
         self.retriever = retriever or Retriever(self.examples)
         self.k = k
         self.weights = dict(weights or WEIGHTS)
+        self.balance = balance
+        self.class_weights = class_weights(self.examples) if balance else {c: 1.0 for c in CHARTS}
 
     def recommend(self, mapping: AxisMapping, profile: Profile, text: str = "",
                   exclude_ids: Sequence[str] = (), mode: str = "hybrid",
                   client: Optional[OllamaClient] = None) -> Recommendation:
         query = f"{text} {' '.join(mapping.y_fields)} {mapping.x_field}"
         neighbors = self.retriever.search(query, profile, k=self.k, exclude_ids=exclude_ids)
-        comp = {"structure": structure_scores(profile), "retrieval": retrieval_scores(neighbors),
+        comp = {"structure": structure_scores(profile), "retrieval": retrieval_scores(neighbors, self.class_weights),
                 "text": text_scores(profile)}
         scores = {c: sum(self.weights[k] * comp[k][c] for k in comp) for c in CHARTS}
         ranked = sorted(CHARTS, key=lambda c: scores[c], reverse=True)
@@ -150,6 +163,9 @@ class Recommender:
                 "description": text[:600], "x_field": mapping.x_field, "x_kind": mapping.x_kind,
                 "x_values": mapping.x_values[:12], "series": [s.name for s in mapping.series[:6]],
                 "n_points": p.n_points}, ensure_ascii=False)
+            + "\n\nThe examples above are only the nearest matches; the database holds more bar charts than "
+              "line charts, so judge from the new data itself: values over an ordered time axis (years, "
+              "months) are usually a line chart, comparisons between categories a bar chart."
             + "\n\nAnswer with JSON {\"chart_type\": \"bar\" or \"line\", \"reason\": short sentence}.")
         schema = {"type": "object", "properties": {"chart_type": {"type": "string", "enum": list(CHARTS)},
                                                    "reason": {"type": "string"}}, "required": ["chart_type"]}

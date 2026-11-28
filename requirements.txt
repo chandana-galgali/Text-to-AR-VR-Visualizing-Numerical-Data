@@ -1,7 +1,8 @@
 # Web app
 Django>=5.2,<7
+whitenoise>=6.6        # serves CSS/JS even with DJANGO_DEBUG=0
 
-# Only needed to rebuild the knowledge base from data/raw/ogd_dataset.xlsx
+# Only needed to rebuild the knowledge base / labelling sheets
 openpyxl>=3.1
 
 # Tests

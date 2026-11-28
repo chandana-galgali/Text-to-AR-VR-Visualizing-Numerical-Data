@@ -94,3 +94,74 @@ def test_cohen_kappa_and_split_are_stable():
     ids = [f"r{i}" for i in range(1000)]
     share = sum(import_mod.is_test(i) for i in ids) / 1000
     assert 0.35 < share < 0.45 and import_mod.is_test("abc") == import_mod.is_test("abc")
+
+
+class FlakyClient(FakeClient):
+    """'All' always times out; other sectors work."""
+
+    def list_resources(self, sector, offset, limit=100):
+        if sector == "All":
+            raise RuntimeError("OGD API failed for /lists: The read operation timed out")
+        return super().list_resources(sector, offset, limit)
+
+
+def test_failing_sector_is_skipped_and_runs_resume():
+    items = collect_mod.collect(FlakyClient(), ["All", "Judiciary"], per_sector=10, pages=1, seed=1)
+    assert len(items) == 2 and all(i["sector"] == "Judiciary" for i in items)
+    saved = []
+    again = collect_mod.collect(FakeClient(), ["Judiciary"], per_sector=2, pages=1, seed=1, existing=items,
+                                on_progress=saved.append)
+    assert len(again) == 2 and not saved  # quota already met -> nothing re-downloaded
+
+
+def test_client_sends_browser_user_agent():
+    assert "Mozilla" in collect_mod.HEADERS["User-Agent"]
+
+
+def test_columns_without_names_do_not_crash():
+    res = {"total": 3, "field": [{"name": None, "id": "state", "type": "keyword"}, {"name": "Value", "type": "double"}],
+           "records": [{"state": s, "value": v} for s, v in [("Goa", 1), ("Bihar", 2), ("Assam", 3)]]}
+    t = collect_mod.to_table(res)
+    assert t is not None and t["columns"] == ["state", "Value"]
+    assert collect_mod.slug(None) == ""
+
+
+def test_time_series_detection():
+    years = {"columns": ["Year", "Production"], "rows": [[f"201{i}-1{i + 1}", 10 + i] for i in range(5)]}
+    states = {"columns": ["State", "2015-16", "2016-17", "2017-18", "2018-19"],
+              "rows": [[s, 1, 2, 3, 4] for s in ("Goa", "Bihar", "Assam", "Kerala")]}
+    wide_one_row = {"columns": ["Item", "2015", "2016", "2017", "2018"], "rows": [["All India", 1, 2, 3, 4],
+                                                                               ["Exports", 2, 3, 4, 5]]}
+    assert collect_mod.is_time_series(years)
+    assert not collect_mod.is_time_series(states)          # one row per state -> X is the state
+    assert collect_mod.is_time_series(wide_one_row)        # periods in the headers, few rows
+    assert collect_mod.TS_TITLE.search("Year-wise Production of Wool from 2010 to 2015")
+    assert collect_mod.TS_EXCLUDE.search("State/UT-wise Crime against Women from 2014 to 2016")
+
+
+def test_time_series_pool_has_its_own_quota():
+    existing = collect_mod.collect(FakeClient(), ["Judiciary"], per_sector=1, pages=1, seed=1)
+    assert len(existing) == 1 and existing[0]["pool"] == "general"
+    items = collect_mod.collect(FakeClient(), ["Judiciary"], per_sector=1, pages=1, seed=1,
+                                existing=existing, time_series=True)
+    added = [i for i in items if i.get("pool") == "time-series"]
+    assert [i["resource_id"] for i in added] == ["y-years"]  # the state-wise FTSC table is not a time series
+
+
+def test_near_duplicate_tables_share_a_split():
+    items = [{"id": "a", "title": "Range-wise Performance of Public Facilities for C-Section deliveries of Assam 2019"},
+             {"id": "b", "title": "Range-wise Performance of Public Facilities for C-Section deliveries of Tamil Nadu 2020"},
+             {"id": "c", "title": "State-wise Number of Teachers in Universities"}]
+    fam = import_mod.families(items)
+    assert fam["a"] == fam["b"] != fam["c"]
+
+
+def test_class_balanced_retrieval_vote():
+    from pipeline.recommender import class_weights, retrieval_scores
+    from types import SimpleNamespace as NS
+    exs = [NS(chart_type="bar")] * 30 + [NS(chart_type="line")] * 10
+    w = class_weights(exs)
+    assert abs(w["bar"] * 30 - w["line"] * 10) < 1e-9   # each class gets the same total vote
+    nb = [NS(example=NS(chart_type="bar"), similarity=0.5)] * 3 + [NS(example=NS(chart_type="line"), similarity=0.5)] * 2
+    assert retrieval_scores(nb)["bar"] > 0.5            # raw vote: majority class wins
+    assert retrieval_scores(nb, w)["line"] > 0.5        # balanced: 2 line neighbours outweigh 3 bar ones

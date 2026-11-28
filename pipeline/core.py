@@ -8,6 +8,8 @@ Environment switches (all optional):
 ``USE_LLM``        ``1`` (default) to try Ollama for extraction, ``0`` for rules only
 ``RAG_MODE``       ``hybrid`` (default) or ``llm`` (LLM decides using retrieved examples)
 ``RAG_EMBEDDINGS`` ``tfidf`` (default), ``ollama`` or ``auto``
+``LLM_PROVIDER``   ``ollama`` (default, local) or ``openai`` (hosted OpenAI-compatible API, e.g. Groq;
+                   needs ``LLM_BASE_URL``, ``LLM_API_KEY``, ``LLM_MODEL``)
 """
 from __future__ import annotations
 
@@ -17,7 +19,7 @@ from typing import Any, Dict, Optional
 
 from .extract import Extraction, HybridExtractor
 from .knowledge_base import build_profile, load_examples
-from .ollama_client import OllamaClient
+from .ollama_client import OllamaClient, make_llm_client
 from .profile import map_axes
 from .recommender import Recommender
 from .retrieval import Retriever
@@ -39,7 +41,7 @@ class TextToChartPipeline:
                  embeddings: Optional[str] = None, client: Optional[OllamaClient] = None):
         self.use_llm = _env_flag("USE_LLM", True) if use_llm is None else use_llm
         self.rag_mode = (rag_mode or os.getenv("RAG_MODE", "hybrid")).lower()
-        self.client = client or OllamaClient()
+        self.client = client or make_llm_client()
         examples = list(load_examples())
         retriever = Retriever(examples, encoder=embeddings, client=self.client)
         self.recommender = Recommender(examples, retriever)

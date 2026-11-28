@@ -3,14 +3,14 @@
 Pages
   GET  /                      text input page
   GET  /viz/<id>/             AR / VR / desktop viewer for a saved chart
-JSON API (also used by the Unity client)
+JSON API (usable by any client: the WebXR viewer, scripts, native apps)
   POST /api/analyze/          {"text": "...", "chart_type": "auto|bar|line"} -> {"id", "url", "spec"}
   GET  /api/visualizations/<id>/   -> spec
   PUT  /api/visualizations/<id>/   edited spec (title, chart_type, x, series) -> spec
-  GET  /api/visualizations/latest/ -> newest spec (handy for headsets / Unity)
-  GET  /api/unity/latest/     most recently created/edited chart, flattened for Unity
-  GET  /api/unity/<id>/       same for one chart
-  GET  /api/health/           pipeline + Ollama status
+  GET  /api/visualizations/latest/ -> newest spec (handy for headsets)
+  GET  /api/export/latest/    most recently created/edited chart as flat, null-free JSON
+  GET  /api/export/<id>/      same for one chart
+  GET  /api/health/           pipeline + LLM status
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
 from django.views.decorators.http import require_GET, require_http_methods
 
 from pipeline import PipelineError, TextToChartPipeline
-from pipeline.ollama_client import OllamaClient
+from pipeline.ollama_client import make_llm_client
 from pipeline.spec import validate_spec
 
 from .models import Visualization
@@ -35,12 +35,12 @@ MAX_TEXT = 20_000
 _pipeline = None
 _lock = threading.Lock()
 
-EXAMPLES = [
-    "The wheat yield of our farm in 2010 was 42%, in 2011 it was 47%, in 2012 it was 45%, in 2013 it was 51% and in 2014 it was 55%.",
-    "I conducted a survey among 100 students to find out their favorite programming language. 35 students prefer Python, 25 prefer Java, 20 prefer C++, 10 prefer JavaScript and 10 prefer Go.",
-    "State-wise number of functional Eklavya Model Residential Schools: Chhattisgarh 74, Madhya Pradesh 36, Gujarat 34, Odisha 32, Rajasthan 30, Andhra Pradesh 28, Telangana 23.",
-    "Student enrolment in EMRSs was 73,391 in 2019-20, 90,520 in 2020-21, 1,05,463 in 2021-22, 1,13,275 in 2022-23 and 1,23,841 in 2023-24.",
-    "Fee income of the National Testing Agency (Rs crore): 101.51 in 2018-19, 488.08 in 2019-20, 494.46 in 2020-21, 490.35 in 2021-22, 873.2 in 2022-23 and 1065.38 in 2023-24.",
+EXAMPLES = [  # (short label shown on the chip, full text put in the box)
+    ("Wheat yield by year", "The wheat yield of our farm in 2010 was 42%, in 2011 it was 47%, in 2012 it was 45%, in 2013 it was 51% and in 2014 it was 55%."),
+    ("Favourite languages survey", "I conducted a survey among 100 students to find out their favorite programming language. 35 students prefer Python, 25 prefer Java, 20 prefer C++, 10 prefer JavaScript and 10 prefer Go."),
+    ("Schools by state", "State-wise number of functional Eklavya Model Residential Schools: Chhattisgarh 74, Madhya Pradesh 36, Gujarat 34, Odisha 32, Rajasthan 30, Andhra Pradesh 28, Telangana 23."),
+    ("EMRS enrolment 2019-24", "Student enrolment in EMRSs was 73,391 in 2019-20, 90,520 in 2020-21, 1,05,463 in 2021-22, 1,13,275 in 2022-23 and 1,23,841 in 2023-24."),
+    ("NTA fee income", "Fee income of the National Testing Agency (Rs crore): 101.51 in 2018-19, 488.08 in 2019-20, 494.46 in 2020-21, 490.35 in 2021-22, 873.2 in 2022-23 and 1065.38 in 2023-24."),
 ]
 
 
@@ -171,8 +171,8 @@ def api_latest(request):
     return JsonResponse({"id": viz.pk, **viz.spec})
 
 
-def _unity_payload(viz: Visualization) -> dict:
-    """Flat, null-free shape that Unity's JsonUtility can parse (no nested dicts, no nulls)."""
+def _flat_payload(viz: Visualization) -> dict:
+    """Flat, null-free shape for simple JSON parsers (game engines, spreadsheets): no nested dicts, no nulls."""
     spec = viz.spec
     return {
         "id": viz.pk, "title": spec.get("title", ""), "chart_type": spec.get("chart_type", "bar"),
@@ -185,25 +185,27 @@ def _unity_payload(viz: Visualization) -> dict:
 
 
 @require_GET
-def api_unity(request, pk: int):
-    return JsonResponse(_unity_payload(get_object_or_404(Visualization, pk=pk)))
+def api_export(request, pk: int):
+    return JsonResponse(_flat_payload(get_object_or_404(Visualization, pk=pk)))
 
 
 @require_GET
-def api_unity_latest(request):
+def api_export_latest(request):
     viz = Visualization.objects.order_by("-updated_at").first()
     if viz is None:
         return _error("no visualizations yet", 404)
-    return JsonResponse(_unity_payload(viz))
+    return JsonResponse(_flat_payload(viz))
 
 
 @require_GET
 def api_health(request):
-    client = OllamaClient()
-    up = client.available()
     pipe = get_pipeline()
+    client = pipe.client
+    up = client.available()
+    provider = "ollama" if type(client).__name__ == "OllamaClient" else "openai-compatible"
     return JsonResponse({
-        "ok": True, "ollama": {"host": client.host, "reachable": up, "model": client.model},
+        "ok": True, "llm": {"host": client.host, "reachable": up, "model": client.model, "provider": provider,
+                               "error": "" if up else getattr(client, "last_error", "")},
         "extraction": "llm with rule fallback" if (pipe.use_llm and up) else "rules (offline)",
         "rag_mode": pipe.rag_mode, "retrieval": pipe.recommender.retriever.encoder,
         "knowledge_base_examples": len(pipe.recommender.examples),

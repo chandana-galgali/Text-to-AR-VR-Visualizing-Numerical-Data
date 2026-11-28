@@ -1,5 +1,5 @@
 """The chart specification: the single JSON contract between the pipeline and
-every renderer (the WebXR viewer and the Unity client both read it).
+every renderer (the WebXR viewer reads it; /api/export/ flattens it for other clients).
 
 ```json
 {

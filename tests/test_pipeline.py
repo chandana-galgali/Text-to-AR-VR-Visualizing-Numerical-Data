@@ -196,3 +196,23 @@ def test_large_tables_are_truncated_for_rendering(pipe):
     rows = [{"State": f"S{i:02d}", "Value": i} for i in range(1, 51)]
     spec = pipe.from_table(rows, "")
     assert len(spec["x"]["values"]) == 30 and spec["truncated"]["points"] == 20
+
+
+def test_hosted_llm_client(monkeypatch):
+    from pipeline.ollama_client import OpenAICompatClient, make_llm_client
+    monkeypatch.setenv("LLM_PROVIDER", "openai")
+    monkeypatch.setenv("LLM_API_KEY", "test")
+    c = make_llm_client()
+    assert isinstance(c, OpenAICompatClient) and c.host.startswith("https://api.groq.com")
+    sent = {}
+
+    def fake_post(path, payload):
+        sent.update(path=path, payload=payload)
+        return {"choices": [{"message": {"content": '{"columns": ["x", "y"], "rows": [["a", 1]]}'}}]}
+
+    monkeypatch.setattr(c, "_post", fake_post)
+    out = c.chat_json([{"role": "user", "content": "hi"}], {"type": "object"})
+    assert json.loads(out)["columns"] == ["x", "y"]
+    assert sent["path"] == "/chat/completions" and sent["payload"]["response_format"] == {"type": "json_object"}
+    monkeypatch.setenv("LLM_PROVIDER", "ollama")
+    assert type(make_llm_client()).__name__ == "OllamaClient"

@@ -5,7 +5,8 @@
 * Rows where both annotators chose bar/line are scored for agreement
   (raw agreement and Cohen's kappa for the chart type, raw agreement for X).
 * Only rows where both agree on the chart AND on the X column are kept.
-* Kept rows are split deterministically (by resource id): 60% go into the
+* Kept rows are split deterministically (by family of near-duplicate tables, see
+  ``families``, so a table and its twin never end up on opposite sides): 60% go into the
   retrieval knowledge base (data/knowledge_base/ogd_api_examples.json), 40%
   become a held-out test set (data/eval/ogd_api_test.json) that the system
   never retrieves from.  The split never changes when you re-run the script.
@@ -45,6 +46,41 @@ def norm_x(x: Any, columns: List[str]) -> str:
         if c.strip().lower() == s.lower():
             return c
     return s
+
+
+_STOP = {"of", "the", "in", "and", "for", "to", "from", "during", "as", "on", "by", "under", "upto", "up", "at",
+         "with", "a", "an", "details", "number", "wise"}
+
+
+def _title_words(title: str) -> set:
+    import re
+    return {w for w in re.split(r"[^a-z]+", (title or "").lower()) if len(w) > 1 and w not in _STOP}
+
+
+def families(items: List[Dict[str, Any]], threshold: float = 0.6) -> Dict[str, str]:
+    """Group near-duplicate tables (same table for another state or year: 'C-Section deliveries ... of
+    Tamil Nadu' / '... of Assam', 'ISFR 2009' / 'ISFR 2013').  Two titles are in one family when their
+    content words overlap by >= ``threshold`` (Jaccard, digits ignored).  Returns id -> family key; the
+    key is the smallest id in the family, so the split is stable."""
+    ids = [it["id"] for it in items]
+    words = [_title_words(it.get("title", "")) for it in items]
+    parent = list(range(len(items)))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    for i in range(len(items)):
+        for j in range(i + 1, len(items)):
+            a, b = words[i], words[j]
+            if a and b and len(a & b) / len(a | b) >= threshold:
+                parent[find(i)] = find(j)
+    groups: Dict[int, List[str]] = {}
+    for i in range(len(items)):
+        groups.setdefault(find(i), []).append(ids[i])
+    return {i: min(g) for g in groups.values() for i in g}
 
 
 def is_test(resource_id: str, test_share: float = 0.4) -> bool:

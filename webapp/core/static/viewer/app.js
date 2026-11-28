@@ -2,9 +2,11 @@
 // webcam "camera AR" preview for laptops, all driven by one chart spec.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
 import { computeLayout, setValue, niceNumber, formatValue, PALETTE } from './chart-model.js';
 import { ChartView } from './chart-view.js';
 import { VRPanel } from './vr-panel.js';
+import { makeLabel, updateLabel } from './labels.js';
 
 const root = document.getElementById('viewer-root');
 const ui = buildUI(root);
@@ -27,10 +29,10 @@ renderer.xr.enabled = true;
 ui.stage.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-const BG = new THREE.Color(0x0b1120);
+const BG = new THREE.Color(0x0f1424);          // deep navy stage
 scene.background = BG;
-scene.add(new THREE.HemisphereLight(0xffffff, 0x334155, 1.1));
-const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x1a2036, 1.15));
+const sun = new THREE.DirectionalLight(0xffffff, 1.5);
 sun.position.set(1, 2, 1.5);
 scene.add(sun);
 
@@ -45,6 +47,12 @@ vrRoom.visible = false;
 const chart = new ChartView();
 scene.add(chart.root);
 
+// a round plinth under the chart on the desktop view
+const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.0, 0.04, 64),
+  new THREE.MeshStandardMaterial({ color: 0x1b2339, roughness: 0.9 }));
+plinth.position.set(0, -0.12, 0);  // well below the floor, so the category labels under the chart stay visible
+scene.add(plinth);
+
 const panel = new VRPanel(onPanelAction);
 panel.mesh.visible = false;
 scene.add(panel.mesh);
@@ -53,6 +61,7 @@ const raycaster = new THREE.Raycaster();
 const tmpMat = new THREE.Matrix4();
 const pointer = new THREE.Vector2();
 const clock = new THREE.Clock();
+const HINT_DESKTOP = 'Drag to turn the chart, scroll to zoom, click a bar or point to edit it';
 
 function placeForDesktop() {
   chart.root.position.set(0, 0, 0);
@@ -83,7 +92,7 @@ function panelState() {
   const visible = spec ? spec.series.map((_, i) => i).filter((i) => !state.hiddenSeries.has(i)) : [];
   let seriesLabel = 'Series: all';
   if (spec && spec.series.length > 1 && visible.length === 1) seriesLabel = `Only: ${spec.series[visible[0]].name}`;
-  return { ...state, seriesLabel };
+  return { ...state, seriesLabel, showHelp, mode: state.mode };
 }
 
 renderer.setAnimationLoop((time, frame) => {
@@ -121,8 +130,25 @@ renderer.domElement.addEventListener('pointerup', (e) => {
   const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]);
   downAt = null;
   if (moved > 5) return; // that was an orbit drag
-  selectMesh(pickAt(e));
+  const hit = pickAt(e);
+  if (!hit && camStream) { moveChartToScreenPoint(e); return; }  // webcam mode: click empty space = place chart there
+  selectMesh(hit);
 });
+
+// Webcam mode has no surface tracking, so "the floor" is the plane the chart stands on (y = 0).
+const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+function moveChartToScreenPoint(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  raycaster.setFromCamera(pointer, camera);
+  const p = new THREE.Vector3();
+  if (!raycaster.ray.intersectPlane(groundPlane, p)) { flash('Click lower down: the chart can only stand on the floor plane.'); return; }
+  const shift = p.clone().sub(chart.root.position);
+  chart.root.position.set(p.x, 0, p.z);
+  camera.position.add(new THREE.Vector3(shift.x, 0, shift.z));
+  controls.target.set(p.x, 0.33, p.z);
+  controls.update();
+}
 function pickAt(e) {
   const r = renderer.domElement.getBoundingClientRect();
   pointer.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
@@ -205,6 +231,10 @@ function onPanelAction(id) {
     if (!state.selected) { flash('Select a point first'); return; }
     state.hiddenPoints.add(state.selected.point); state.selected = null; chart.select(null); render();
   } else if (id === 'showall') { state.hiddenPoints = new Set(); state.hiddenSeries = new Set(); state.seriesCursor = -1; state.topN = 0; render(); }
+  else if (id === 'rotl') chart.root.rotation.y += Math.PI / 12;
+  else if (id === 'rotr') chart.root.rotation.y -= Math.PI / 12;
+  else if (id === 'help') { clearTimeout(helpTimer); showHelp = !showHelp; setHelpVisible(showHelp); panel.draw(panelState()); }
+  else if (id === 'exit') renderer.xr.getSession()?.end();
   else if (id === 'zoomin') zoom(1.2);
   else if (id === 'zoomout') zoom(1 / 1.2);
   else if (id === 'reset') resetAll();
@@ -218,29 +248,71 @@ function baseStep() {
 }
 
 // ----------------------------------------------------------------------------- VR
+// Each controller gets: a pointer ray, its real 3D model (from the WebXR input
+// profiles, i.e. the actual Quest/Index/... controller), and a floating help card
+// saying what its buttons do. The card also shows the live thumbstick reading,
+// which makes it obvious whether stick input is arriving.
 const controllers = [];
+const helpCards = [];
 let grabbing = null;
+let showHelp = true;
+const modelFactory = new XRControllerModelFactory();
+const HELP_TEXT = 'Trigger  select a bar / press panel buttons\nGrip  hold to grab and move the chart\nThumbstick  up/down zoom, left/right rotate';
+
 function setupControllers() {
   for (let i = 0; i < 2; i++) {
     const c = renderer.xr.getController(i);
     const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -1)]);
-    const ray = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0x93c5fd }));
+    const ray = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xf2a33a }));
     ray.scale.z = 3;
     ray.name = 'ray';
     c.add(ray);
-    c.addEventListener('connected', (e) => { c.userData.inputSource = e.data; ray.visible = e.data.targetRayMode !== 'screen'; });
+    c.addEventListener('connected', (e) => {
+      c.userData.inputSource = e.data;
+      ray.visible = e.data.targetRayMode !== 'screen';
+      grip.visible = e.data.targetRayMode === 'tracked-pointer';
+    });
     c.addEventListener('disconnected', () => { c.userData.inputSource = null; });
     c.addEventListener('selectstart', () => onXRSelect(c));
     c.addEventListener('squeezestart', () => {
-      if (state.mode !== 'vr') return;
+      if (state.mode === 'desktop') return;
       grabbing = c; c.attach(chart.root);
     });
     c.addEventListener('squeezeend', () => { if (grabbing === c) { scene.attach(chart.root); grabbing = null; } });
     scene.add(c);
     controllers.push(c);
+
+    const grip = renderer.xr.getControllerGrip(i);
+    try { grip.add(modelFactory.createControllerModel(grip)); } catch { /* model is optional */ }
+    const card = makeLabel(HELP_TEXT, 0.034, { depthTest: false, renderOrder: 12, fontSize: 40,
+      background: 'rgba(21,32,59,0.92)', color: '#ffffff' });
+    card.position.set(0, 0.08, -0.02);
+    card.userData.isHelp = true;
+    grip.add(card);
+    helpCards.push(card);
+    scene.add(grip);
   }
 }
 setupControllers();
+
+function setHelpVisible(on) { helpCards.forEach((h) => { h.visible = on; }); }
+// Help cards show for the first 20 seconds of a session, then get out of the way.
+let helpTimer = null;
+function showHelpBriefly() {
+  showHelp = true;
+  setHelpVisible(true);
+  clearTimeout(helpTimer);
+  helpTimer = setTimeout(() => { showHelp = false; setHelpVisible(false); panel.draw(panelState()); }, 20000);
+}
+
+// Thumbstick axes differ between devices: xr-standard puts the stick on axes 2/3,
+// some controllers (and some emulators) on 0/1. Use whichever pair is moving.
+function readStick(gp) {
+  const a = gp?.axes || [];
+  const hi = [a[2] || 0, a[3] || 0];
+  const lo = [a[0] || 0, a[1] || 0];
+  return Math.abs(hi[0]) + Math.abs(hi[1]) >= Math.abs(lo[0]) + Math.abs(lo[1]) ? hi : lo;
+}
 
 function rayFrom(c) {
   tmpMat.identity().extractRotation(c.matrixWorld);
@@ -265,11 +337,16 @@ function updateVR() {
     else if (hit) hoverMesh = hit.object;
     // thumbsticks: up/down = zoom, left/right = rotate the chart
     const gp = c.userData.inputSource.gamepad;
-    if (gp && gp.axes && gp.axes.length >= 2) {
-      const ax = gp.axes.length >= 4 ? gp.axes[2] : gp.axes[0];
-      const ay = gp.axes.length >= 4 ? gp.axes[3] : gp.axes[1];
-      if (Math.abs(ay) > 0.25) chart.root.scale.setScalar(THREE.MathUtils.clamp(chart.root.scale.x * (1 - ay * 0.015), 0.2, 4));
-      if (Math.abs(ax) > 0.25) chart.root.rotation.y -= ax * 0.03;
+    if (gp) {
+      const [ax, ay] = readStick(gp);
+      if (Math.abs(ay) > 0.15) chart.root.scale.setScalar(THREE.MathUtils.clamp(chart.root.scale.x * (1 - ay * 0.02), 0.15, 4));
+      if (Math.abs(ax) > 0.15) chart.root.rotation.y -= ax * 0.035;
+      const i = controllers.indexOf(c);
+      if (helpCards[i]?.visible && (Math.abs(ax) > 0.05 || Math.abs(ay) > 0.05) !== !!helpCards[i].userData.moving) {
+        helpCards[i].userData.moving = Math.abs(ax) > 0.05 || Math.abs(ay) > 0.05;
+        updateLabel(helpCards[i], helpCards[i].userData.moving ? `${HELP_TEXT}\nStick is moving` : HELP_TEXT, 0.034,
+          { depthTest: false, fontSize: 40, background: 'rgba(21,32,59,0.92)', color: '#ffffff' });
+      }
     }
   }
   chart.setHover(hoverMesh);
@@ -293,6 +370,8 @@ async function enterVR() {
   await renderer.xr.setSession(session);
   scene.background = BG;
   vrRoom.visible = true;
+  plinth.visible = false;
+  showHelpBriefly();
   chart.root.position.set(0, 0.85, -1.25);
   chart.root.rotation.set(0, 0, 0);
   chart.root.scale.setScalar(1);
@@ -301,6 +380,7 @@ async function enterVR() {
   panel.mesh.rotation.set(-0.15, 0.65, 0);
   panel.draw(panelState());
   session.addEventListener('end', exitXR);
+  document.body.classList.add('in-xr');
 }
 
 // ----------------------------------------------------------------------------- AR
@@ -327,6 +407,8 @@ async function enterAR() {
   await renderer.xr.setSession(session);
   scene.background = null;
   vrRoom.visible = false;
+  plinth.visible = false;
+  showHelpBriefly();
   chart.root.visible = true;
   arNeedsPlacement = true;          // done on the first frame, when the camera pose is known
   ui.arOverlay.hidden = false;
@@ -402,8 +484,10 @@ function exitXR() {
   reticle.visible = false;
   chart.root.visible = true;
   vrRoom.visible = false;
+  plinth.visible = !camStream;
   panel.mesh.visible = false;
   ui.arOverlay.hidden = true;
+  document.body.classList.remove('in-xr');
   if (grabbing) { scene.attach(chart.root); grabbing = null; }
   scene.background = camStream ? null : BG;
   placeForDesktop();
@@ -418,7 +502,10 @@ async function toggleCameraAR() {
     camStream = null;
     ui.video.hidden = true;
     scene.background = BG;
-    ui.btnCam.textContent = '📷 Camera AR';
+    plinth.visible = true;
+    ui.btnCam.textContent = 'Show over my webcam';
+    ui.hint.textContent = HINT_DESKTOP;
+    placeForDesktop();
     return;
   }
   if (!navigator.mediaDevices?.getUserMedia) { flash('This browser cannot open the camera'); return; }
@@ -432,68 +519,98 @@ async function toggleCameraAR() {
   ui.video.hidden = false;
   await ui.video.play().catch(() => {});
   scene.background = null;
-  ui.btnCam.textContent = '✕ Stop camera';
-  flash('Camera AR: the chart is drawn over your webcam feed (no surface tracking). Drag to rotate, scroll to zoom.');
+  plinth.visible = false;
+  ui.btnCam.textContent = 'Stop webcam';
+  ui.hint.textContent = 'Click anywhere on the picture to move the chart there. Drag to turn it, scroll to resize.';
+  flash('Webcam view: the chart is drawn over your camera picture. It does not track surfaces; use a phone for real AR.');
 }
 
 // ----------------------------------------------------------------------------- VR room
 function buildVrRoom() {
   const g = new THREE.Group();
-  const grid = new THREE.GridHelper(12, 24, 0x334155, 0x1e293b);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(8, 64).rotateX(-Math.PI / 2),
+    new THREE.MeshStandardMaterial({ color: 0x141b2e, roughness: 1 }));
+  g.add(floor);
+  const grid = new THREE.GridHelper(16, 32, 0x3a4566, 0x232c47);
+  grid.position.y = 0.002;
   g.add(grid);
-  const table = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.04, 48), new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.8 }));
-  table.position.set(0, 0.8, -1.25);
+  const table = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.9, 0.8, 64), new THREE.MeshStandardMaterial({ color: 0x1f2840, roughness: 0.9 }));
+  table.position.set(0, 0.4, -1.25);
   g.add(table);
   return g;
 }
 
 // ----------------------------------------------------------------------------- DOM UI
 function buildUI(el) {
+  const back = el.dataset.backUrl || '';
   el.innerHTML = `
-  <div class="v-stage" id="v-stage"><video id="v-video" class="v-video" playsinline muted hidden></video></div>
-  <aside class="v-side">
-    <input class="v-title" id="v-title" aria-label="Chart title">
-    <div class="v-xr">
-      <button id="v-vr" class="v-btn v-primary">🥽 Enter VR</button>
-      <button id="v-ar" class="v-btn v-primary">📱 Enter AR</button>
-      <button id="v-cam" class="v-btn">📷 Camera AR</button>
-    </div>
-    <p class="v-xr-note" id="v-xr-note"></p>
-    <div class="v-row"><span class="v-lbl">Chart</span>
-      <div class="v-seg" id="v-types"><button data-t="bar">Bar</button><button data-t="line">Line</button></div></div>
-    <div class="v-row"><span class="v-lbl">Show</span>
-      <select id="v-top"><option value="0">all points</option><option value="5">top 5</option><option value="10">top 10</option><option value="15">top 15</option></select>
-      <button id="v-showall" class="v-btn v-small">Show all</button></div>
-    <div class="v-row v-series" id="v-series"></div>
-    <div class="v-sel" id="v-sel">Click a bar or point to inspect and edit it.</div>
-    <div class="v-row"><button id="v-dec" class="v-btn">−</button><input id="v-step" type="number" step="any" class="v-step" title="step">
-      <button id="v-inc" class="v-btn">+</button></div>
-    <details class="v-why" id="v-why"><summary>Why this chart?</summary><div id="v-why-body"></div></details>
-    <details class="v-data" open><summary>Data (editable)</summary><div class="v-table-wrap"><table id="v-table"></table></div></details>
-    <div class="v-row v-actions"><button id="v-save" class="v-btn v-primary">💾 Save</button><button id="v-dl" class="v-btn">⬇ JSON</button>
-      <button id="v-reset" class="v-btn">↺ Reset</button></div>
+  <div class="v-stage" id="v-stage">
+    <video id="v-video" class="v-video" playsinline muted hidden></video>
+    <p class="v-hint" id="v-hint">Drag to turn the chart, scroll to zoom, click a bar or point to edit it</p>
+  </div>
+  <aside class="v-side" aria-label="Chart controls">
+    <header class="v-head">
+      ${back ? `<a class="v-back" href="${back}">New chart</a>` : ''}
+      <input class="v-title" id="v-title" aria-label="Chart title" spellcheck="false">
+      <p class="v-sub" id="v-sub"></p>
+    </header>
+
+    <section class="v-enter" aria-label="Open in VR or AR">
+      <button id="v-vr" class="v-go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h13A2.5 2.5 0 0 1 21 8.5v6a2.5 2.5 0 0 1-2.5 2.5h-3.2l-1.9-2.4a1.8 1.8 0 0 0-2.8 0L8.7 17H5.5A2.5 2.5 0 0 1 3 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8" cy="11.5" r="1.6" fill="currentColor"/><circle cx="16" cy="11.5" r="1.6" fill="currentColor"/></svg>Enter VR</button>
+      <button id="v-ar" class="v-go"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 9l2.5-1.4L14.5 9v3L12 13.4 9.5 12z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Enter AR</button>
+      <button id="v-cam" class="v-ghost">Show over my webcam</button>
+      <p class="v-xr-note" id="v-xr-note"></p>
+    </section>
+
+    <section class="v-sel" aria-live="polite">
+      <div id="v-sel-body" class="v-sel-body"></div>
+      <div class="v-stepper">
+        <button id="v-dec" class="v-round" aria-label="Decrease value">−</button>
+        <label class="v-step"><span>by</span><input id="v-step" type="number" step="any" min="0" inputmode="decimal" aria-label="Step size"></label>
+        <button id="v-inc" class="v-round" aria-label="Increase value">+</button>
+      </div>
+    </section>
+
+    <section class="v-group">
+      <div class="v-field"><span>Chart</span>
+        <div class="v-seg" id="v-types" role="group" aria-label="Chart type"><button data-t="bar">Bar</button><button data-t="line">Line</button></div></div>
+      <div class="v-field"><span>Show</span>
+        <select id="v-top" aria-label="How many points"><option value="0">All points</option><option value="5">Top 5</option><option value="10">Top 10</option><option value="15">Top 15</option></select>
+        <button id="v-showall" class="v-link">Show hidden</button></div>
+      <div class="v-series" id="v-series"></div>
+    </section>
+
+    <details class="v-fold" open><summary>Data</summary><div class="v-table-wrap"><table id="v-table"></table></div></details>
+    <details class="v-fold"><summary>Why this chart</summary><div id="v-why-body" class="v-why"></div></details>
+
+    <footer class="v-actions">
+      <button id="v-save" class="v-solid">Save changes</button>
+      <button id="v-dl" class="v-ghost">Download JSON</button>
+      <button id="v-reset" class="v-ghost">Reset</button>
+    </footer>
     <p class="v-flash" id="v-flash" role="status"></p>
   </aside>
   <div id="v-ar-overlay" class="v-ar-overlay" hidden>
-    <p id="v-ar-hint" class="v-ar-hint"></p>
+    <div class="v-ar-top"><p id="v-ar-hint" class="v-ar-hint"></p><button data-a="exit" class="v-exit">Exit AR</button></div>
     <div class="v-ar-bar">
-      <button data-a="dec">−</button><button data-a="inc">+</button><button data-a="type:bar">Bar</button>
-      <button data-a="type:line">Line</button><button data-a="move">Move</button>
-      <button data-a="exit">Exit</button>
+      <button data-a="dec">−</button><button data-a="inc">+</button>
+      <button data-a="type:bar">Bar</button><button data-a="type:line">Line</button>
+      <button data-a="rotl">⟲</button><button data-a="rotr">⟳</button><button data-a="move">Bring here</button>
     </div>
   </div>`;
   const $ = (id) => el.querySelector('#' + id);
   return {
-    stage: $('v-stage'), video: $('v-video'), title: $('v-title'), btnVR: $('v-vr'), btnAR: $('v-ar'), btnCam: $('v-cam'),
-    xrNote: $('v-xr-note'), types: $('v-types'), top: $('v-top'), showAll: $('v-showall'), series: $('v-series'),
-    sel: $('v-sel'), dec: $('v-dec'), inc: $('v-inc'), step: $('v-step'), whyBody: $('v-why-body'), table: $('v-table'),
-    save: $('v-save'), dl: $('v-dl'), reset: $('v-reset'), flash: $('v-flash'), arOverlay: $('v-ar-overlay'), arHint: $('v-ar-hint'),
+    stage: $('v-stage'), video: $('v-video'), hint: $('v-hint'), title: $('v-title'), sub: $('v-sub'),
+    btnVR: $('v-vr'), btnAR: $('v-ar'), btnCam: $('v-cam'), xrNote: $('v-xr-note'), types: $('v-types'), top: $('v-top'),
+    showAll: $('v-showall'), series: $('v-series'), selBody: $('v-sel-body'), dec: $('v-dec'), inc: $('v-inc'),
+    step: $('v-step'), whyBody: $('v-why-body'), table: $('v-table'), save: $('v-save'), dl: $('v-dl'),
+    reset: $('v-reset'), flash: $('v-flash'), arOverlay: $('v-ar-overlay'), arHint: $('v-ar-hint'),
   };
 }
 
 function wireUI() {
   ui.btnVR.onclick = () => enterVR().catch((e) => flash('Could not start VR: ' + e.message));
-  ui.btnAR.onclick = () => enterAR().catch((e) => flash('Could not start AR: ' + e.message));
+  ui.btnAR.onclick = () => enterAR().then(() => document.body.classList.add('in-xr')).catch((e) => flash('Could not start AR: ' + e.message));
   ui.btnCam.onclick = toggleCameraAR;
   ui.types.querySelectorAll('button').forEach((b) => { b.onclick = () => setChartType(b.dataset.t); });
   ui.top.onchange = () => { state.topN = Number(ui.top.value); render({ animate: true }); };
@@ -501,6 +618,13 @@ function wireUI() {
   ui.inc.onclick = () => editSelected(state.step);
   ui.dec.onclick = () => editSelected(-state.step);
   ui.step.onchange = () => { const v = Math.abs(Number(ui.step.value)); if (v > 0) state.step = v; panel.draw(panelState()); };
+  // the mouse wheel over the step box changes the step by powers of ten
+  ui.step.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    state.step = e.deltaY < 0 ? state.step * 10 : Math.max(state.step / 10, 1e-6);
+    state.step = Number(state.step.toPrecision(6));
+    ui.step.value = state.step;
+  }, { passive: false });
   ui.title.onchange = () => { spec.title = ui.title.value; render(); };
   ui.save.onclick = save;
   ui.dl.onclick = download;
@@ -518,30 +642,34 @@ function wireUI() {
 }
 
 async function checkXRSupport() {
-  const notes = [];
   const vr = navigator.xr ? await navigator.xr.isSessionSupported('immersive-vr').catch(() => false) : false;
   const ar = navigator.xr ? await navigator.xr.isSessionSupported('immersive-ar').catch(() => false) : false;
-  ui.btnVR.classList.toggle('v-muted', !vr);
-  ui.btnAR.classList.toggle('v-muted', !ar);
-  if (!window.isSecureContext) notes.push('WebXR needs https:// or localhost.');
-  if (!vr && !ar) notes.push('No headset/AR phone detected. On a laptop, install the free “Immersive Web Emulator” Chrome extension to try VR and AR, or use 📷 Camera AR.');
-  else if (!ar) notes.push('AR needs Chrome on an ARCore Android phone (or the emulator).');
-  ui.xrNote.textContent = notes.join(' ');
+  ui.btnVR.classList.toggle('is-unavailable', !vr);
+  ui.btnAR.classList.toggle('is-unavailable', !ar);
+  let note = '';
+  if (!window.isSecureContext) note = 'VR and AR need an https:// address or localhost.';
+  else if (!vr && !ar) note = 'No headset or AR phone found. On a laptop, add the free Immersive Web Emulator extension to Chrome, then open DevTools → WebXR.';
+  else if (!ar) note = 'AR needs Chrome on an ARCore Android phone, or the emulator.';
+  ui.xrNote.textContent = note;
 }
 
 function xrHelp(kind) {
   flash(kind === 'vr'
-    ? 'VR not available here. Use a WebXR headset browser (Quest), or Chrome + “Immersive Web Emulator” extension on a laptop.'
-    : 'AR not available here. Open this page in Chrome on an ARCore Android phone (https or localhost), or use 📷 Camera AR.');
+    ? 'VR isn’t available in this browser. Use a Quest browser, or Chrome with the Immersive Web Emulator extension.'
+    : 'AR isn’t available here. Open this page in Chrome on an ARCore Android phone, or use the webcam view.');
 }
 
 function updateDomPanel() {
   if (!spec) return;
-  ui.title.value = spec.title || '';
-  ui.types.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.t === state.chartType));
-  ui.step.value = state.step;
+  if (document.activeElement !== ui.title) ui.title.value = spec.title || '';
+  const n = spec.x.values.length;
+  ui.sub.textContent = `${spec.x.label || spec.x.field} on X, ${n} ${n === 1 ? 'point' : 'points'}, ${spec.series.length} ${spec.series.length === 1 ? 'series' : 'series'}`;
+  ui.types.querySelectorAll('button').forEach((b) => {
+    b.classList.toggle('on', b.dataset.t === state.chartType);
+    b.setAttribute('aria-pressed', String(b.dataset.t === state.chartType));
+  });
+  if (document.activeElement !== ui.step) ui.step.value = state.step;
   ui.top.value = String(state.topN || 0);
-  // series toggles
   ui.series.innerHTML = '';
   if (spec.series.length > 1) {
     spec.series.forEach((s, i) => {
@@ -556,9 +684,11 @@ function updateDomPanel() {
     });
   }
   const sel = state.selected;
-  ui.sel.innerHTML = sel
-    ? `<b>${escapeHtml(sel.label)}</b> · ${escapeHtml(sel.seriesName)}<br><span class="v-big">${formatValue(sel.value)}</span>`
-    : 'Click a bar or point to inspect and edit it.';
+  ui.selBody.innerHTML = sel
+    ? `<span class="v-sel-label">${escapeHtml(sel.label)}${spec.series.length > 1 ? `<em>${escapeHtml(sel.seriesName)}</em>` : ''}</span>
+       <strong class="v-big">${formatValue(sel.value)}</strong><span class="v-unit">${escapeHtml(spec.y?.label || '')}</span>`
+    : '<span class="v-sel-empty">Click a bar or point to see and change its value.</span>';
+  ui.dec.disabled = ui.inc.disabled = !sel;
   renderTable();
   renderWhy();
 }
@@ -590,34 +720,44 @@ function renderTable() {
 function highlightRow(p) {
   ui.table.querySelectorAll('tr.hl').forEach((r) => r.classList.remove('hl'));
   const row = ui.table.querySelector(`tr[data-p="${p}"]`);
-  if (row) { row.classList.add('hl'); row.scrollIntoView({ block: 'nearest' }); }
+  if (row) {
+    row.classList.add('hl');
+    // scroll only the table box, never the whole side panel
+    const wrap = ui.table.parentElement;
+    const top = row.offsetTop - wrap.clientHeight / 2 + row.clientHeight / 2;
+    wrap.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  }
 }
 
 function renderWhy() {
   const r = spec.recommendation || {};
-  const reasons = (r.reasons || []).map((x) => `<li>${escapeHtml(x)}</li>`).join('');
-  const scores = r.scores ? Object.entries(r.scores).map(([k, v]) => `${k} ${(v * 100).toFixed(0)}%`).join(' · ') : '';
-  const nb = (r.neighbors || []).map((n) => `<li><code>${escapeHtml(n.chart_type)}</code> ${escapeHtml(n.summary)} <small>(sim ${n.similarity})</small></li>`).join('');
   const ex = spec.extraction || {};
-  const warn = (ex.warnings || []).map((w) => `<li>${escapeHtml(w)}</li>`).join('');
+  const scoreRows = r.scores ? Object.entries(r.scores).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
+    `<div class="v-score"><span>${k === 'bar' ? 'Bar' : 'Line'}</span><i><b style="width:${(v * 100).toFixed(0)}%"></b></i><em>${(v * 100).toFixed(0)}%</em></div>`).join('') : '';
+  const reasons = (r.reasons || []).map((x) => `<li>${escapeHtml(x)}</li>`).join('');
+  const nb = (r.neighbors || []).map((n) => `<li><span class="v-tag v-tag-${escapeHtml(n.chart_type)}">${escapeHtml(n.chart_type)}</span>
+      <span class="v-nb-text">${escapeHtml(n.summary)}</span><span class="v-nb-sim" title="similarity">${Math.round(n.similarity * 100)}%</span></li>`).join('');
   const notes = (spec.axis_notes || []).map((w) => `<li>${escapeHtml(w)}</li>`).join('');
+  const warn = (ex.warnings || []).map((w) => `<li>${escapeHtml(w)}</li>`).join('');
+  const how = { llm: 'the language model', rules: 'the offline rule-based reader', json: 'your pasted table', table: 'a table' }[ex.method] || ex.method;
   ui.whyBody.innerHTML = `
-    ${scores ? `<p><b>Scores:</b> ${scores}</p>` : ''}
-    ${reasons ? `<ul>${reasons}</ul>` : '<p>No recommendation details (spec was loaded from a file).</p>'}
-    ${nb ? `<p><b>Retrieved OGD examples</b></p><ol class="v-nb">${nb}</ol>` : ''}
-    ${notes ? `<p><b>Axis mapping</b></p><ul>${notes}</ul>` : ''}
-    ${ex.method ? `<p><b>Extraction:</b> ${escapeHtml(ex.method)}${ex.grounding !== undefined ? ` · ${(ex.grounding * 100).toFixed(0)}% of numbers found in your text` : ''}</p>` : ''}
+    ${scoreRows ? `<div class="v-scores">${scoreRows}</div>` : ''}
+    ${reasons ? `<ul class="v-reasons">${reasons}</ul>` : '<p>This chart was loaded from a file, so there is no recommendation to explain.</p>'}
+    ${nb ? `<h4>Most similar government charts</h4><ol class="v-nb">${nb}</ol>` : ''}
+    ${notes ? `<h4>How the axes were chosen</h4><ul>${notes}</ul>` : ''}
+    ${ex.method ? `<h4>Where the table came from</h4><p>Read by ${escapeHtml(how)}${ex.grounding !== undefined ? `; ${(ex.grounding * 100).toFixed(0)}% of its numbers appear in your text` : ''}.</p>` : ''}
     ${warn ? `<ul class="v-warn">${warn}</ul>` : ''}`;
 }
 
 let flashTimer = null;
 function flash(msg) {
   ui.flash.textContent = msg;
+  ui.flash.classList.toggle('show', !!msg);
   if (ui.arHint && state.mode === 'ar') ui.arHint.textContent = msg;
   panel.status = msg;
   if (spec) panel.draw(panelState());
   clearTimeout(flashTimer);
-  flashTimer = setTimeout(() => { ui.flash.textContent = ''; panel.status = ''; if (spec) panel.draw(panelState()); }, 5000);
+  flashTimer = setTimeout(() => { ui.flash.textContent = ''; ui.flash.classList.remove('show'); panel.status = ''; if (spec) panel.draw(panelState()); }, 5000);
 }
 
 function download() {
@@ -650,6 +790,8 @@ async function loadSpec() {
 async function boot() {
   wireUI();
   placeForDesktop();
+  // canvas labels should use the page font; don't wait more than 1.5 s for it
+  await Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1500))]).catch(() => {});
   try {
     spec = await loadSpec();
   } catch (err) {

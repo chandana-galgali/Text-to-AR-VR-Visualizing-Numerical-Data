@@ -26,5 +26,7 @@ desktop.ini
 # Local copy of three.js made by scripts/vendor_threejs.py (re-download any time)
 webapp/core/static/vendor/
 
-# Labelling working files (re-creatable with scripts/ogd_collect.py)
-data/labeling/candidates.json
+# Labelling sheet (re-created from data/labeling/candidates.json by scripts/ogd_collect.py).
+# candidates.json itself IS committed: the API sample is random, so it is the record of what was annotated.
+data/labeling/to_label.xlsx
+data/labeling/_batches/

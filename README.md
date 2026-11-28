@@ -5,13 +5,113 @@
 ![WebXR](https://img.shields.io/badge/WebXR-VR%20%2B%20AR-purple)
 ![three.js](https://img.shields.io/badge/three.js-0.160-black)
 
-Describe some numbers in plain English, for example *"the wheat yield was 42% in 2010, 47% in 2011 …"*. The system then:
+Type some numbers in plain English, for example *"the wheat yield was 42% in 2010, 47% in 2011 …"*, and get an interactive 3D **bar or line chart** you can explore on a laptop, in **VR** (headset) or in **AR** (Android phone). Nothing to install: open a link and press **Enter VR** or **Enter AR**.
 
-1. **LLM (text → table).** A local LLM (Llama 3.2 via Ollama) turns the text into a table. Every number it returns is checked against your text, so invented values get caught.
-2. **RAG (table → chart).** A retrieval-augmented recommender picks a **bar or line chart** and maps the **X and Y axes**. It retrieves similar charts from a knowledge base of 48 tables from India's Open Government Data platform (data.gov.in).
-3. **AR / VR (chart → space).** The chart opens as an interactive 3D scene you can explore **on a laptop, in VR (WebXR headset or emulator) or in AR (Android phone, or a webcam overlay on a laptop)**. You can edit values, filter, zoom and inspect points from inside VR/AR.
+| Describe your numbers | Bar chart (state-wise data), a bar selected | Line chart (year-wise data) |
+|---|---|---|
+| ![Home page](docs/screenshots/home.png) | ![3D bar chart](docs/screenshots/bar-chart.png) | ![3D line chart](docs/screenshots/line-chart.png) |
+
+## How it works
+
+1. **Text → table (LLM).** A language model turns your text into a table. It runs locally with Llama 3.2 through Ollama, or on the deployed site through a hosted OpenAI-compatible API (Groq `openai/gpt-oss-20b`). A **grounding check** compares every number it returns against your text, so invented values are rejected.
+2. **Table → chart (RAG).** A retrieval-augmented recommender picks **bar or line** and maps the **X and Y axes**. It looks up similar tables in a knowledge base of 348 real tables from India's Open Government Data platform (data.gov.in), then combines that with the table's shape (years vs categories) and wording cues such as "trend" or "compare".
+3. **Chart → space (WebXR).** The chart opens as a 3D scene on a laptop, in VR or in AR. You can edit values, switch bar/line, filter, zoom and inspect points from inside VR/AR, and edits are saved back to the server.
 
 Pre-final-year (TY) project, K. J. Somaiya College of Engineering. Authors: Chandana Galgali, Prachi Gandhi, Mahek Thakkar, Harsh Singwi. Guide: Prof. Avani Sakhapara.
+
+---
+
+## Results at a glance
+
+Three separate things are measured. Each answers one question.
+
+| # | Question | Test data | Result |
+|---|---|---|---|
+| 1 | Given a *new* chart description in plain text, does the system rebuild the right table? | 20 fresh prompts, never used for tuning | **95%** exact table (LLM), 65% without the LLM |
+| 2 | Given a table, does it pick the right chart (bar/line) and the right X axis? | 129 unseen government tables | **90.7%** chart type, **93.0%** X axis |
+| 3 | Does that still hold on tables collected by hand by the team? | 48 team-labelled tables, leave-one-out | **89.6%** chart type, **93.8%** X axis |
+
+**Key terms**
+
+- **Held-out:** the test tables were kept out of the knowledge base, along with any near-duplicate (for example the same table for another state or year), so the system cannot "look up" the answer.
+- **Leave-one-out:** each table is tested with itself removed from the knowledge base.
+- **Exact table:** every label and every number matches the expected table.
+- **Balanced accuracy:** the average of bar accuracy and line accuracy, so a bar-heavy dataset can't inflate the score.
+- **Silver labels:** labels from a single annotator working from a written rule sheet, rather than agreement between several people. See the limitations below.
+
+### 1. Text → table (20 fresh prompts)
+
+| Configuration | Exact table match | Chart type correct |
+|---|---|---|
+| **LLM** (`openai/gpt-oss-20b` on Groq), used on the deployed site | **95%** (19/20) | **100%** (20/20) |
+| Rule-based fallback (offline, no API key) | 65% (13/20) | 90% (18/20) |
+
+**Safety net.** If a number from the LLM does not appear in your text, the system rejects that output and falls back to the rule-based extractor. This triggered once in the test; the fallback then got that table almost right (cell F1 0.91). Median response time is 1–4 s on the free Groq tier.
+
+### 2. Chart and axis choice on 129 unseen government tables
+
+| Metric | Score |
+|---|---|
+| Chart type correct | **90.7%** (117/129, 95% CI 84–95%) |
+| Bar tables correct / line tables correct | 91.0% / 90.3% |
+| Balanced accuracy | **90.7%** |
+| X axis correct | **93.0%** (120/129, 95% CI 87–96%) |
+| Y axis valid (no ID, total or text columns) | **100%** (129/129) |
+| Chart + X + Y all correct | **89.9%** (116/129, 95% CI 84–94%) |
+
+The 13 failures are listed in `evaluation/results/`. Most are ambiguous wide tables (years as column headers: should X be the years or the row items?) and five-year-plan periods such as "First (1951-56)" that are not recognised as time ranges.
+
+### 3. Chart and axis choice on the 48 team-labelled tables
+
+| Metric | Score |
+|---|---|
+| Chart type correct | **89.6%** (43/48) |
+| X axis correct | **93.8%** (45/48) |
+| Y axis valid | **100%** (48/48) |
+| All three correct | **85.4%** (41/48) |
+
+These 48 labels were made by the project team and are the independent check on the system. The chart-selection rules were designed while looking at this sheet, so treat it as a development score and row 2 as the fairer estimate.
+
+> **Confidence intervals:** with 48 and 129 test tables, a 95% interval is about ±10 and ±5 points. Differences smaller than that are noise.
+
+### Chart selection and axis mapping do not use the LLM
+
+Tests 2 and 3 run the same code and the same knowledge base offline and online, so they give identical results either way. Only test 1 depends on the model.
+
+### Names in the evaluation output
+
+`evaluation/evaluate.py` prints its own labels. They map to the tests above:
+
+| Printed in the report | Test |
+|---|---|
+| `Text prompts — held-out set 2 (fresh, never tuned on)` | 1 |
+| `OGD API held-out (129)` | 2 |
+| `OGD chart type / OGD X axis / OGD pass` (48 tables) | 3 |
+| `Text prompts — dev set`, `held-out set 1` | Extra text checks. The rules were tuned on these, so they are not used as headline numbers. |
+| `without class balancing`, `structure only`, `retrieval only`, `skewed KB` | Ablations on test 2 (what each part contributes, and whether a bar-heavy database biases the answer) |
+
+---
+
+## Verify the results yourself
+
+```bash
+python -m pytest -q                              # 45 tests, no API or Ollama needed
+python evaluation/evaluate.py                    # tests 2 and 3, no API key needed
+python evaluation/evaluate.py --llm              # adds test 1 with the LLM (Groq key required)
+python evaluation/inspect_cases.py               # 10 random held-out tables: input, label, prediction, reason
+python evaluation/inspect_cases.py --errors      # only the failures
+```
+
+For `--llm`, set the model first. Windows PowerShell:
+
+```powershell
+$env:LLM_PROVIDER="openai"; $env:LLM_BASE_URL="https://api.groq.com/openai/v1"
+$env:LLM_MODEL="openai/gpt-oss-20b"; $env:LLM_API_KEY="<your key>"
+```
+
+macOS/Linux: `export LLM_PROVIDER=openai LLM_BASE_URL=https://api.groq.com/openai/v1 LLM_MODEL=openai/gpt-oss-20b LLM_API_KEY=<your key>`
+
+Each run writes a Markdown report and a JSON metrics file to `evaluation/results/`. The report prints how many prompts actually used the LLM, so you can tell a real LLM run from a fallback run. The train/test split is deterministic (a hash of the table family) and cannot be cherry-picked.
 
 ---
 
@@ -20,104 +120,96 @@ Pre-final-year (TY) project, K. J. Somaiya College of Engineering. Authors: Chan
 ```mermaid
 flowchart LR
     T["Text description"] --> X{"Extraction"}
-    X -->|"Ollama llama3.2<br/>JSON-schema output"| G["Grounding check<br/>(numbers must appear in text)"]
+    X -->|"LLM: Ollama or hosted API<br/>JSON output"| G["Grounding check<br/>(numbers must appear in text)"]
     X -->|"offline fallback"| R["Rule-based extractor"]
     G --> TB["Table"]
     R --> TB
     TB --> A["Axis mapping<br/>IDs, totals, wide→long pivot,<br/>'-wise' cues"]
     A --> P["Table profile"]
     P --> RET["Retriever<br/>TF-IDF or nomic-embed-text<br/>+ structural similarity"]
-    KB[("Knowledge base<br/>48 OGD tables<br/>with bar/line labels")] --> RET
+    KB[("Knowledge base<br/>348 OGD tables<br/>with bar/line labels")] --> RET
     RET --> REC["Recommender<br/>retrieval vote + conventions + text cues<br/>(or LLM with retrieved examples)"]
     P --> REC
     REC --> S["Chart spec (JSON)"]
     S --> W["WebXR viewer<br/>desktop · VR · AR · camera AR"]
-    S --> U["Unity client<br/>AR Foundation · XR Toolkit"]
 ```
 
-All renderers read the same chart spec (`pipeline/spec.py`). Edits made in VR/AR are saved back to Django, and the Unity client picks them up.
+The viewer reads one chart spec (`pipeline/spec.py`), and edits made in VR/AR are saved back to Django.
 
----
+## Using it in VR and AR
 
-## Results
-
-`python evaluation/evaluate.py` reproduces every number below. Full per-case reports are in `evaluation/results/`.
-These numbers come from the **offline configuration** (rule-based extraction, TF-IDF retrieval), which runs without Ollama.
-
-### A. Chart selection & axis mapping on 48 OGD tables (leave-one-out)
-
-Each table is scored with itself removed from the knowledge base. A case **passes** only if the chart type matches the team's label **and** the X axis matches the hand annotation (`data/annotations/ogd_axis_gold.json`) **and** the Y fields are numeric measures.
-
-| Input | Chart type | X axis | Pass (type + X + Y) |
+| Device | 3D view | VR | AR |
 |---|---|---|---|
-| table + description | **87.5%** (42/48) | **93.8%** (45/48) | **85.4%** (41/48) |
-| table only | 83.3% (40/48) | 89.6% (43/48) | 81.2% (39/48) |
+| Laptop (Chrome, Edge) | ✅ | with the *Immersive Web Emulator* extension | webcam overlay (no tracking) |
+| Android phone with ARCore | ✅ | ❌ | ✅ real AR, tap to place |
+| Meta Quest (built-in browser) | ✅ | ✅ | ✅ on Quest 3 |
+| iPhone (Safari) | ✅ | ❌ | ❌ |
 
-| Chart-type baselines (table + description) | Accuracy |
-|---|---|
-| Majority class (always "bar") | 52.1% |
-| Original method: 1-NN over the embedded JSON (TF-IDF stand-in for nomic-embed-text) | 81.2% |
-| Retrieval vote only | 87.5% |
-| Structural conventions only | 87.5% |
+WebXR needs `https://` or `localhost`.
 
-95% confidence intervals are roughly ±10 points at n = 48. The failed cases are listed in the report. Most are rows where the label is debatable or the source row is inconsistent, e.g. year-wise data drawn as bars, or a table that does not match its description.
+### No headset? Try VR and AR on your laptop
+ 
+You can explore the full VR and AR experience in Chrome with the free **Immersive Web Emulator** extension (search for it in the Chrome Web Store). It simulates a Meta Quest headset, controllers and a room, so nothing else is needed.
+ 
+1. Install the **Immersive Web Emulator** extension in Chrome (or Edge).
+2. Open the app (`http://localhost:8000` or the deployed link), type a description and press **Generate**.
+3. Open DevTools (`F12`) and go to the **WebXR** tab. Choose a device, for example *Meta Quest 3*.
+4. Press **Enter VR** or **Enter AR** on the page. Hard-refresh (`Ctrl+Shift+R`) first if the buttons look out of date.
+5. In the WebXR tab, click the right controller, move it with the arrows until its beam points at a bar, then press **Trig** to select. **Grip** grabs the chart, and **W/A/S/D** act as the thumbstick.
+The coloured arrows and key panels you see belong to the emulator, not to the app. On a real headset you only see the chart, the floating panel and your own controllers.
 
-### B. Free-text prompts → chart
-
-| Set | Exact table | Chart type |
-|---|---|---|
-| Dev: 25 prompts incl. the 5 original live-demo prompts | 96% | 100% |
-| Held-out 1 (20). First run 70%, then the gaps it found were fixed, so it now counts as dev | 100% | 95% |
-| **Held-out 2 (20, fresh, never tuned on)** | **65%** | **90%** |
-
-The rule-based extractor is a **fallback**. Run the LLM configuration on your machine to get the main extraction numbers:
-
-```bash
-ollama pull llama3.2 && ollama pull nomic-embed-text
-python evaluation/evaluate.py --llm                                   # LLM extraction
-python evaluation/evaluate.py --llm --rag-mode llm --embeddings ollama  # fully LLM-based RAG
-```
-
-> **About the earlier "88.89%" figure.** The original repository had no evaluation script or test set behind it, so it cannot be reproduced. Quote the numbers above instead. They are reproducible and come with confidence intervals.
-
----
+- **VR:** point at a bar or point to see its value; pull the trigger to select. The floating panel edits values, switches bar/line, filters, zooms and saves. Grip grabs the chart; the thumbstick resizes and rotates.
+- **AR:** the chart appears about 1 m in front of you. When a cyan ring appears on a surface, tap to place the chart there. **Bring here** calls it back.
+- **Laptop webcam:** click the camera image to place the chart, drag to turn, scroll to resize.
+- **ARCore phone during development:** run `adb reverse tcp:8000 tcp:8000`, then open `http://localhost:8000` on the phone.
 
 ## Running locally
 
 ```bash
 python -m venv .venv && .venv\Scripts\activate     # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-ollama pull llama3.2                               # LLM, from https://ollama.com (optional: falls back to rules)
-python scripts/vendor_threejs.py                   # local copy of three.js -> works fully offline
+ollama pull llama3.2                               # optional LLM (https://ollama.com); falls back to rules without it
+python scripts/vendor_threejs.py                   # local copy of three.js, so the viewer works offline
 cd webapp && python manage.py migrate && python manage.py runserver
 ```
 
 Open <http://localhost:8000>. Settings (model, offline mode, RAG mode) are read from `.env`; see `.env.example`.
 
-**AR / VR access:** WebXR needs `https://` or `localhost`.
-- **Laptop:** the *Immersive Web Emulator* Chrome extension provides emulated VR and AR. 📷 *Camera AR* overlays the chart on the webcam feed, without tracking.
-- **ARCore Android phone:** use `adb reverse tcp:8000 tcp:8000`, then open `http://localhost:8000` on the phone.
-- **Quest browser:** open the deployed HTTPS URL.
-
-**In VR/AR:** point at a bar or point to see its value, and pull the trigger to select it. The floating panel edits values, switches bar/line, filters, zooms and saves. Squeeze grabs the chart; the thumbstick zooms and rotates. In AR the chart appears in front of you, and tapping a detected surface moves it there.
-
 ## Deployment
 
-`render.yaml` deploys the Django app on Render. The hosted version has no Ollama, so it uses the rule-based extractor unless `OLLAMA_HOST` points to a reachable Ollama server. For other hosts: install `requirements-deploy.txt`, run `collectstatic` and `migrate`, and start `gunicorn visualizer.wsgi` from `webapp/` with `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS` set.
+`render.yaml` deploys the Django app on Render. Ollama can't run on small hosts, so the deployment uses a hosted OpenAI-compatible LLM API: set `LLM_PROVIDER=openai`, `LLM_BASE_URL`, `LLM_MODEL` and `LLM_API_KEY`. The default is Groq's `openai/gpt-oss-20b` (free tier). Groq retired `llama-3.1-8b-instant` in August 2026; if a model is retired, pick a current one at console.groq.com/docs/models and change `LLM_MODEL`. Without a key, the site falls back to the rule-based extractor.
 
-## Growing the dataset (OGD API)
+Check `/api/health/` after deploying: it should show `"reachable": true` and the knowledge-base size.
 
-1. `scripts/ogd_collect.py` downloads small, chartable tables from the OGD Platform API across ~20 sectors. It needs a free API key in `.env` as `OGD_API_KEY`.
-2. It writes `data/labeling/to_label.xlsx`. Two annotators label each table independently: bar/line and the X-axis column.
-3. `scripts/ogd_import_labels.py` reports inter-annotator agreement (Cohen's kappa) and keeps only the rows both annotators agree on. It splits them deterministically: 60% go to the knowledge base, 40% to a held-out test set. `evaluation/evaluate.py` then reports benchmark **D** on that test set.
+On the free plan the site sleeps after 15 idle minutes (the first visit then takes about a minute) and saved charts are wiped on restart.
 
-Labels always come from people, never from the system, so the test set can't be biased towards the system's own rules.
+For other hosts: install `requirements-deploy.txt`, run `collectstatic` and `migrate`, and start `gunicorn visualizer.wsgi` from `webapp/` with `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS` set.
+
+## Dataset
+
+The knowledge base has **348 labelled tables**: 48 collected by hand by the team plus 300 collected through the OGD API across 14 sectors. The 129 held-out test tables in test 2 come from the same API collection and are excluded from the knowledge base together with their near-duplicates.
+
+- `data/raw/ogd_dataset.xlsx`: the team's 49 hand-collected rows (26 bar, 23 line): description, table (JSON), chart type, axis labels. Row 22 has no table. Six rows had damaged JSON (cells truncated at Excel's 32,767-character limit, `...` placeholders, trailing commas); `scripts/build_knowledge_base.py` repairs them and records what it changed. Labels are kept exactly as the team chose them, even where debatable.
+- `scripts/ogd_collect.py`: downloads small, chartable tables from the OGD API (free API key in `.env` as `OGD_API_KEY`). `--time-series` adds year-, month- and quarter-wise tables so line charts are well represented. Runs resume where they stopped. 476 tables were collected; 434 were usable as one chart.
+- `scripts/ogd_apply_annotations.py` (single annotator) or `scripts/ogd_import_labels.py` (two annotators, reports Cohen's kappa and keeps only agreed rows): build the knowledge base and test split from `data/labeling/annotations.json`. Labels never come from the system's own output.
+
+The knowledge base is balanced between the two chart types (about 166 bar to 137 line in the API portion), and each neighbour's vote is divided by how common its chart type is, so the majority class cannot drown out line charts. A test with only 1 line example in 4 kept line accuracy at 90.3%, because the table's shape counts most.
+
+## Limitations
+
+- **Labels for test 2 are single-annotator ("silver").** They were written from a rule sheet fixed in advance, without running the system, but the rules resemble the system's own logic. So test 2 shows that the system reads real government tables correctly; it is not an independent judgement of taste. Test 3, labelled by the team, is the independent check.
+- **Test 1 is small** (20 prompts). Treat 95% as a promising result, not a benchmark.
+- The rule-based extractor handles one data series in common patterns. Multi-series prose ("product A sold 100, 120 …; product B 80, 95 …") needs the LLM.
+- Chart-selection rules and weights were designed while looking at the team's 48-table sheet, so test 3 is a development score.
+- Only bar and line charts are supported. A request such as "pie chart" gets an explanation and the better of bar/line.
+- AR on a laptop webcam has no tracking. Real AR needs an ARCore phone or a headset with passthrough.
+- Automated tests cover the Python pipeline and the viewer's layout maths. The 3D rendering has to be checked by eye in a browser.
 
 ## Project structure
 
 ```
 pipeline/            framework-independent core (pure Python, no heavy deps)
-  extract.py         text -> table: Ollama (JSON schema + grounding) with rule-based fallback
+  extract.py         text -> table: LLM (JSON schema + grounding check) with rule-based fallback
   profile.py         axis mapping: IDs, total rows, wide->long pivot, "-wise" cues
   knowledge_base.py  OGD examples + table profiles
   retrieval.py       TF-IDF / Ollama embeddings + structural similarity
@@ -127,15 +219,17 @@ webapp/              Django app (UI, REST API, WebXR viewer)
   core/static/viewer/  three.js + WebXR viewer (desktop / VR / AR / camera AR)
 data/
   raw/               original spreadsheets (OGD dataset, live-demo prompts)
-  annotations/       hand-made gold X axis per OGD row
-  knowledge_base/    knowledge base built by scripts/build_knowledge_base.py
-  eval/              dev and held-out prompt sets with gold tables
-evaluation/          evaluate.py + results/ (reports and JSON metrics)
+  annotations/       hand-made gold X axis per team-collected row
+  knowledge_base/    ogd_examples.json (48 team tables), ogd_api_examples.json (300 API tables)
+  eval/              prompt sets with gold tables + ogd_api_test.json (129 held-out tables)
+  labeling/          candidates.json (all 476 collected tables) + annotations.json (labels, guideline)
+evaluation/          evaluate.py, inspect_cases.py, results/ (reports and JSON metrics)
 tests/               pytest (pipeline, OGD tools) + node:test (chart layout maths)
-scripts/             build_knowledge_base.py, ogd_collect.py, ogd_import_labels.py, vendor_threejs.py
-unity/               Unity client: AR Foundation tap-to-place, XR Interaction Toolkit hover/select/edit
+scripts/             build_knowledge_base.py, ogd_collect.py, ogd_apply_annotations.py,
+                     ogd_import_labels.py, vendor_threejs.py
+docs/screenshots/    images used in this README
 academic/            college submissions: topic-approval PPT, literature survey + papers,
-                     AR development notes and screenshots, VR screencast
+                     AR development notes and screenshots, VR screencast (original prototype)
 render.yaml          one-click deployment on Render
 ```
 
@@ -144,32 +238,19 @@ render.yaml          one-click deployment on Render
 | Method | Path | Purpose |
 |---|---|---|
 | POST | `/api/analyze/` | `{"text": "...", "chart_type": "auto\|bar\|line"}` → spec, saved |
-| GET / PUT | `/api/visualizations/<id>/` | read / save an edited spec (from the viewer or VR) |
+| GET / PUT | `/api/visualizations/<id>/` | read / save an edited spec (from the viewer, VR or AR) |
 | GET | `/api/visualizations/latest/` | newest spec |
-| GET | `/api/unity/latest/`, `/api/unity/<id>/` | flat, null-free JSON for Unity's `JsonUtility` |
-| GET | `/api/health/` | Ollama status, retrieval mode, knowledge-base size |
+| GET | `/api/export/latest/`, `/api/export/<id>/` | flat, null-free JSON for other clients |
+| GET | `/api/health/` | LLM status, retrieval mode, knowledge-base size |
 
 ## Tests
 
 ```bash
-python -m pytest -q                              # pipeline + OGD tools (37 tests, no Ollama needed)
+python -m pytest -q                              # pipeline + OGD tools (45 tests, no Ollama needed)
 node --test tests/js/chart-model.test.mjs        # chart layout maths
 cd webapp && python manage.py test               # Django views and API
 ```
 
-## Knowledge base & dataset notes
-
-- `data/raw/ogd_dataset.xlsx` has 49 rows hand-collected from data.gov.in: description, table (JSON), chart type (26 bar, 23 line), axis labels and scale. Row 22 has no table. Six rows had damaged JSON (cells truncated at Excel's 32,767-character limit, `...` placeholders, trailing commas); `scripts/build_knowledge_base.py` repairs these and records what it changed.
-- Labels are kept exactly as the team chose them, even where debatable. Disagreements count as errors.
-- The system supports **bar and line charts only**. If someone asks for another type (e.g. "pie chart"), it explains that and shows the better of bar/line.
-
-## Limitations
-
-- The rule-based extractor handles one data series written in common patterns. Multi-series prose ("product A sold 100, 120 …; product B 80, 95 …") needs the LLM.
-- The axis rules and recommender weights were designed while looking at the OGD sheet, so benchmark A is a development score. Held-out set 2 is the fairest estimate for new text.
-- AR on a laptop webcam has no tracking. Real AR needs an ARCore phone (or a headset with passthrough).
-- The automated tests cover the Python pipeline and the viewer's layout maths. The 3D rendering and the Unity client have to be checked by hand (in a browser / inside Unity).
-
 ## Tech stack
 
-Python · Django · Ollama (Llama 3.2, nomic-embed-text) · Retrieval-Augmented Generation · three.js · WebXR (immersive-vr, immersive-ar, hit-test, DOM overlay) · Unity (AR Foundation, XR Interaction Toolkit) · Open Government Data Platform India API
+Python · Django · LLMs (Llama 3.2 via Ollama locally, Groq `gpt-oss-20b` hosted, nomic-embed-text) · Retrieval-Augmented Generation · three.js · WebXR (immersive-vr, immersive-ar, hit-test, DOM overlay) · Open Government Data Platform India API

@@ -4,6 +4,7 @@ Configuration comes from environment variables (optionally a ``.env`` file in
 the repository root, see ``.env.example``).
 """
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -22,6 +23,7 @@ def _load_dotenv(path: Path) -> None:
         if not line or line.startswith("#") or "=" not in line:
             continue
         key, value = line.split("=", 1)
+        value = re.split(r"\s+#", value, maxsplit=1)[0]  # allow "KEY=value   # comment"
         os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
 
 

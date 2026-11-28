@@ -18,7 +18,7 @@ export class ChartView {
     this.hovered = null;
     this.selected = null;
     this.growT = 1;
-    this.tooltip = makeLabel(' ', 0.045, { depthTest: false, renderOrder: 10, background: 'rgba(2,6,23,0.92)' });
+    this.tooltip = makeLabel(' ', 0.045, { depthTest: false, renderOrder: 10, background: 'rgba(242,163,58,0.96)', color: '#2b1a00' });
     this.tooltip.visible = false;
     this.root.add(this.tooltip);
   }
@@ -44,7 +44,7 @@ export class ChartView {
     this.selected = null;
     const g = this.content;
     if (L.empty) {
-      const msg = makeLabel('Nothing to show – all data is filtered out', 0.05);
+      const msg = makeLabel('Everything is filtered out. Use “Show hidden” to bring points back.', 0.045);
       msg.position.set(0, 0.35, 0);
       g.add(msg);
       return;
@@ -65,13 +65,13 @@ export class ChartView {
   _buildAxes(L, g) {
     const depth = Math.max(L.depth || 0.1, 0.1);
     const zBack = -depth / 2 - 0.02;
-    const gridMat = new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.25 });
-    const axisMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0 });
+    const gridMat = new THREE.MeshBasicMaterial({ color: 0xa3acc4, transparent: true, opacity: 0.16 });
+    const axisMat = new THREE.MeshBasicMaterial({ color: 0xb4bcd2 });
     for (const t of L.yTicks) {
       const line = new THREE.Mesh(new THREE.BoxGeometry(L.width + 0.04, 0.0025, 0.0025), t.value === 0 ? axisMat : gridMat);
       line.position.set(0, t.y, zBack);
       g.add(line);
-      const lbl = makeLabel(t.label, 0.03, { anchorX: 1, background: null, color: '#cbd5e1' });
+      const lbl = makeLabel(t.label, 0.03, { anchorX: 1, background: null, color: '#a3acc4' });
       lbl.position.set(-L.width / 2 - 0.035, t.y, zBack);
       g.add(lbl);
     }
@@ -79,15 +79,16 @@ export class ChartView {
     yAxis.position.set(-L.width / 2 - 0.02, L.height / 2, zBack);
     g.add(yAxis);
     const floor = new THREE.Mesh(new THREE.BoxGeometry(L.width + 0.08, 0.008, depth + 0.08),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, transparent: true, opacity: 0.85, roughness: 0.9 }));
+      new THREE.MeshStandardMaterial({ color: 0x232c47, roughness: 0.85 }));
     floor.position.set(0, L.yAxis.zeroY - 0.006, 0);
     g.add(floor);
     const many = L.xLabels.length > 12;
     const every = Math.ceil(L.xLabels.length / 30);
     L.xLabels.forEach((xl, i) => {
       if (i % every) return;
-      const lbl = makeLabel(many ? xl.text.slice(0, 8) : xl.text, many ? 0.022 : 0.03, { anchorY: 1, background: null, color: '#e2e8f0' });
-      lbl.position.set(xl.x, Math.min(0, L.yAxis.zeroY) - 0.02 - (many && i % 2 ? 0.025 : 0), depth / 2 + 0.03);
+      const lbl = makeLabel(many ? xl.text.slice(0, 8) : xl.text, many ? 0.022 : 0.03, { anchorY: 1, background: null, color: '#e8ecf5' });
+      // in front of the floor's front edge, so neither the floor nor the desktop plinth hides it
+      lbl.position.set(xl.x, Math.min(0, L.yAxis.zeroY) - 0.016 - (many && i % 2 ? 0.025 : 0), depth / 2 + 0.07);
       g.add(lbl);
     });
   }
@@ -137,18 +138,19 @@ export class ChartView {
 
   _buildTitles(L, g) {
     if (L.title) {
-      const t = makeLabel(L.title.length > 70 ? L.title.slice(0, 69) + '…' : L.title, 0.05, { bold: true, background: 'rgba(15,23,42,0.85)' });
+      const t = makeLabel(L.title.length > 70 ? L.title.slice(0, 69) + '…' : L.title, 0.05, { bold: true, background: null, color: '#ffffff' });
       t.position.set(0, L.height + 0.1, 0);
       g.add(t);
     }
     if (L.yLabel) {
-      const y = makeLabel(`↑ ${L.yLabel}`, 0.032, { anchorX: 0, background: null, color: '#93c5fd' });
+      const y = makeLabel(`↑ ${L.yLabel}`, 0.032, { anchorX: 0, background: null, color: '#8ea2ff' });
       y.position.set(-L.width / 2 - 0.02, L.height + 0.035, 0);
       g.add(y);
     }
     if (L.xLabel) {
-      const x = makeLabel(`${L.xLabel} →`, 0.032, { anchorX: 1, background: null, color: '#93c5fd' });
-      x.position.set(L.width / 2, Math.min(0, L.yAxis.zeroY) - 0.1, (L.depth || 0.1) / 2 + 0.03);
+      const x = makeLabel(`${L.xLabel} →`, 0.032, { anchorX: 1, background: null, color: '#8ea2ff' });
+      x.position.set(L.width / 2 + 0.05, Math.min(0, L.yAxis.zeroY) - 0.016, (L.depth || 0.1) / 2 + 0.07);
+      x.center.set(0, 1);  // just right of the last category label, on the same row
       g.add(x);
     }
   }
@@ -201,7 +203,7 @@ export class ChartView {
     const u = mesh.userData;
     const series = this.layout && this.layout.legend.length > 1 ? `${u.seriesName}\n` : '';
     updateLabel(this.tooltip, `${series}${u.label}: ${formatValue(u.value)}`, 0.045,
-      { depthTest: false, background: 'rgba(2,6,23,0.92)' });
+      { depthTest: false, background: 'rgba(242,163,58,0.96)', color: '#2b1a00' });
     mesh.getWorldPosition(tmpV);
     this.root.worldToLocal(tmpV);
     const top = u.kind === 'bar' ? u.baseY + u.height : tmpV.y;

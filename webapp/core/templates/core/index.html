@@ -3,85 +3,125 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Text to AR/VR Visualization</title>
-  <link rel="icon" href="{% static 'core/cube-logo.png' %}">
+  <meta name="theme-color" content="#0F1424">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Describe numbers in plain English and explore them as a 3D chart on screen, in VR or in AR.">
+  <title>Text to AR/VR</title>
+  <link rel="icon" href="{% static 'core/favicon.svg' %}" type="image/svg+xml">
+  <link rel="icon" href="{% static 'core/favicon-32.png' %}" sizes="32x32">
+  <link rel="apple-touch-icon" href="{% static 'core/apple-touch-icon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@600&display=swap">
   <link rel="stylesheet" href="{% static 'core/index.css' %}">
 </head>
 <body>
-  <main class="card">
-    <header class="head">
-      <img src="{% static 'core/cube-logo.png' %}" alt="" width="48" height="48">
-      <div>
-        <h1>Text to AR/VR Visualization</h1>
-        <p>Describe some numbers in plain English. An LLM turns them into a table, a RAG model trained on
-           Open Government Data picks the chart and axes, and you explore it on screen, in VR or in AR.</p>
-      </div>
-    </header>
+  <header class="top">
+    <a class="brand" href="{% url 'index' %}"><img src="{% static 'core/favicon.svg' %}" alt="" width="30" height="30">Text to AR/VR</a>
+    <p id="health" class="pill" role="status">Checking the model</p>
+  </header>
 
-    <label for="text" class="lbl">Your description</label>
-    <textarea id="text" placeholder="e.g. Rice yield was 2.4 t/ha in 2018, 2.6 in 2019, 2.5 in 2020 and 2.9 in 2021."></textarea>
+  <main class="layout">
+    <section class="compose" aria-labelledby="headline">
+      <h1 id="headline">Describe your numbers, then step into the chart</h1>
+      <p class="lede">Bar or line, picked by comparing with charts from India's Open Government Data platform. Opens on screen, in VR or in AR.</p>
 
-    <div class="examples">
-      <span>Try:</span>
-      {% for ex in examples %}<button type="button" class="chip" data-text="{{ ex }}">{{ ex|truncatechars:42 }}</button>{% endfor %}
-    </div>
-
-    <div class="controls">
-      <label>Chart <select id="chart"><option value="auto">let the model choose</option><option value="bar">bar</option>
-        <option value="line">line</option></select></label>
-      <button id="go" class="go">Generate 3D chart</button>
-    </div>
-    <div id="status" class="status" role="status"></div>
-    <p id="health" class="health">Checking the model…</p>
-
-    {% if recent %}
-    <section class="recent">
-      <h2>Recent charts</h2>
-      <ul>{% for v in recent %}
-        <li><a href="{% url 'viewer' v.pk %}"><span class="tag tag-{{ v.chart_type }}">{{ v.chart_type }}</span>
-          {{ v.spec.title|default:v.input_text|truncatechars:70 }}</a></li>{% endfor %}
-      </ul>
+      <form id="form" class="sheet" novalidate>
+        <label for="text" class="sr-only">Your description</label>
+        <textarea id="text" rows="5" placeholder="Rice yield was 2.4 t/ha in 2018, 2.6 in 2019, 2.5 in 2020 and 2.9 in 2021."></textarea>
+        <div class="tries" role="group" aria-label="Examples">
+          {% for label, text in examples %}<button type="button" class="try" data-text="{{ text }}" title="{{ text }}">{{ label }}</button>{% endfor %}
+        </div>
+        <div class="row">
+          <div class="seg" role="radiogroup" aria-label="Chart type">
+            <label><input type="radio" name="chart" value="auto" checked><span>Auto</span></label>
+            <label><input type="radio" name="chart" value="bar"><span>Bar</span></label>
+            <label><input type="radio" name="chart" value="line"><span>Line</span></label>
+          </div>
+          <span class="kbd">Ctrl + Enter</span>
+          <button id="go" class="go" type="submit">Generate 3D chart</button>
+        </div>
+      </form>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
     </section>
-    {% endif %}
+
+    <aside class="steps" aria-label="What happens">
+      <ol id="steps">
+        <li><b>Read the text</b><span class="what">The language model turns your sentences into a table; every number is checked against your text.</span><span class="result"></span></li>
+        <li><b>Compare with government charts</b><span class="what">Matched against labelled data.gov.in charts to choose bar or line and the X axis.</span><span class="result"></span></li>
+        <li><b>Build the scene</b><span class="what">A 3D chart you can turn, edit and take into VR or AR.</span><span class="result"></span></li>
+      </ol>
+    </aside>
   </main>
-  <footer>Chandana Galgali · Prachi Gandhi · Mahek Thakkar · Harsh Singwi — K. J. Somaiya College of Engineering</footer>
+
+  {% if recent %}
+  <section class="recent" aria-labelledby="recent-h">
+    <h2 id="recent-h">Recent charts</h2>
+    <ul>{% for v in recent %}
+      <li><a href="{% url 'viewer' v.pk %}"><span class="tag tag-{{ v.chart_type }}">{{ v.chart_type }}</span>
+        <span class="r-title">{{ v.spec.title|default:v.input_text|truncatechars:90 }}</span>
+        <span class="r-date">{{ v.created_at|date:"j M, H:i" }}</span></a></li>{% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <footer class="foot">TY project, Department of Information Technology, K. J. Somaiya College of Engineering. Chandana Galgali, Prachi Gandhi, Mahek Thakkar and Harsh Singwi.</footer>
 
 <script>
-const $ = (id) => document.getElementById(id);
-document.querySelectorAll('.chip').forEach((b) => b.onclick = () => { $('text').value = b.dataset.text; $('text').focus(); });
+{
+  const $ = (id) => document.getElementById(id);
+  const steps = [...document.querySelectorAll('#steps li')];
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-fetch('{% url "api_health" %}').then((r) => r.json()).then((h) => {
-  $('health').textContent = h.ollama.reachable
-    ? `LLM: ${h.ollama.model} via Ollama · RAG: ${h.knowledge_base_examples} examples (${h.retrieval})`
-    : `Ollama not reachable at ${h.ollama.host} – using the offline rule-based extractor. Start Ollama for best results.`;
-  $('health').className = 'health ' + (h.ollama.reachable ? 'ok' : 'warn');
-}).catch(() => { $('health').textContent = ''; });
+  document.querySelectorAll('.try').forEach((b) => { b.onclick = () => { $('text').value = b.dataset.text; $('text').focus(); }; });
 
-async function go() {
-  const text = $('text').value.trim();
-  if (!text) { show('Please describe some numbers first.', 'err'); return; }
-  $('go').disabled = true;
-  show('Extracting the table and retrieving similar OGD charts…', 'busy');
-  try {
-    const res = await fetch('{% url "api_analyze" %}', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, chart_type: $('chart').value }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || res.statusText);
-    const s = data.spec;
-    show(`<b>${s.chart_type.toUpperCase()}</b> chart · X = ${escapeHtml(s.x.label)} · ${s.x.values.length} points · extracted by ${s.extraction.method}. Opening…`, 'ok');
-    setTimeout(() => { location.href = data.url; }, 600);
-  } catch (err) {
-    show('Could not build a chart: ' + escapeHtml(err.message), 'err');
-  } finally {
-    $('go').disabled = false;
+  fetch('{% url "api_health" %}').then((r) => r.json()).then((h) => {
+    const ok = h.llm.reachable;
+    $('health').textContent = ok ? `${h.llm.model} ready` : 'Model offline, using built-in reader';
+    $('health').title = `${h.knowledge_base_examples} reference charts in the knowledge base, retrieval: ${h.retrieval}`;
+    $('health').classList.add(ok ? 'ok' : 'warn');
+  }).catch(() => { $('health').hidden = true; });
+
+  function setSteps(stateName, results = []) {
+    document.body.dataset.state = stateName;
+    steps.forEach((li, i) => { li.querySelector('.result').innerHTML = results[i] || ''; });
   }
+
+  async function go(e) {
+    e?.preventDefault();
+    const text = $('text').value.trim();
+    if (!text) { $('status').textContent = 'Write a description with some numbers first, or tap an example.'; $('text').focus(); return; }
+    $('go').disabled = true;
+    $('go').textContent = 'Working';
+    $('status').textContent = 'Building your chart. With the language model this can take up to a minute.';
+    setSteps('working');
+    try {
+      const chart = document.querySelector('input[name=chart]:checked').value;
+      const res = await fetch('{% url "api_analyze" %}', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, chart_type: chart }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || res.statusText);
+      const s = data.spec, ex = s.extraction || {}, rec = s.recommendation || {};
+      const rows = (ex.table?.rows || []).length, cols = (ex.table?.columns || []).length;
+      const near = (rec.neighbors || [])[0];
+      setSteps('done', [
+        `${rows} rows, ${cols} columns, read by ${ex.method === 'llm' ? 'the language model' : ex.method === 'json' ? 'your pasted table' : 'the built-in reader'}`,
+        `${s.chart_type === 'line' ? 'Line' : 'Bar'} chart, ${esc(s.x.label || s.x.field)} on X${near ? `. Closest: ${esc(near.summary.slice(0, 70))}` : ''}`,
+        `<a class="open" href="${data.url}">Open the 3D chart</a>`,
+      ]);
+      $('status').textContent = '';
+      setTimeout(() => { location.href = data.url; }, 1400);
+    } catch (err) {
+      setSteps('error');
+      $('status').textContent = 'Could not build a chart: ' + err.message;
+    } finally {
+      $('go').disabled = false;
+      $('go').textContent = 'Generate 3D chart';
+    }
+  }
+  $('form').addEventListener('submit', go);
+  $('text').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) go(e); });
 }
-$('go').onclick = go;
-$('text').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) go(); });
-function show(html, kind) { const s = $('status'); s.innerHTML = html; s.className = 'status ' + kind; }
-function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 </script>
 </body>
 </html>

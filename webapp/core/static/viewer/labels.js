@@ -4,12 +4,12 @@ import * as THREE from 'three';
 
 const cache = new Map();
 
-export function textTexture(text, { fontSize = 48, color = '#ffffff', background = 'rgba(15,23,42,0.78)', padding = 18, bold = false } = {}) {
+export function textTexture(text, { fontSize = 48, color = '#e8ecf5', background = 'rgba(23,30,51,0.88)', padding = 18, bold = false } = {}) {
   const key = [text, fontSize, color, background, padding, bold].join('|');
   if (cache.has(key)) return cache.get(key);
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
-  const font = `${bold ? '600 ' : ''}${fontSize}px Inter, "Segoe UI", Arial, sans-serif`;
+  const font = `${bold ? '700 ' : '500 '}${fontSize}px Manrope, "Segoe UI", Arial, sans-serif`;
   ctx.font = font;
   const lines = String(text).split('\n');
   const w = Math.ceil(Math.max(...lines.map((l) => ctx.measureText(l).width)) + padding * 2);

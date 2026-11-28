@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import re
 import statistics
 import sys
@@ -43,7 +44,7 @@ sys.path.insert(0, str(ROOT))
 from pipeline.extract import HybridExtractor, RuleExtractor  # noqa: E402
 from pipeline.knowledge_base import Example, build_profile, load_examples  # noqa: E402
 from pipeline.numbers import parse_number  # noqa: E402
-from pipeline.ollama_client import OllamaClient  # noqa: E402
+from pipeline.ollama_client import OllamaClient, make_llm_client  # noqa: E402
 from pipeline.profile import map_axes  # noqa: E402
 from pipeline.recommender import CHARTS, Recommender  # noqa: E402
 from pipeline.retrieval import Retriever, TfidfIndex  # noqa: E402
@@ -223,7 +224,8 @@ def bench_prompts(path: Path, pipeline, label: str) -> Dict[str, Any]:
         methods[spec["extraction"].get("method", "?")] += 1
         rows.append({"id": p["id"], "chart": spec["chart_type"], "gold_chart": g["chart_type"],
                      "x_kind": spec["x"]["kind"], "exact_table": is_exact, "cell_f1": round(f1, 3),
-                     "method": spec["extraction"].get("method"), "grounding": spec["extraction"].get("grounding")})
+                     "method": spec["extraction"].get("method"), "grounding": spec["extraction"].get("grounding"),
+                     "warnings": [w[:200] for w in spec["extraction"].get("warnings", [])]})
     n = len(prompts)
     return {"name": label, "n": n, "extraction_exact": rate(exact, n), "cell_f1_mean": round(statistics.mean(f1s), 4),
             "chart_type": rate(chart_ok, n), "x_kind": rate(kind_ok, n),
@@ -282,42 +284,91 @@ def bench_ogd_text(pipeline) -> Dict[str, Any]:
 
 
 # ----------------------------------------------------------------------------- D. OGD API test set
+def balanced_accuracy(gold: Sequence[str], pred: Sequence[str]) -> Optional[float]:
+    """Mean of per-class recall: a system that always answers 'bar' scores 50%, however many bar tables there are."""
+    recs = []
+    for c in sorted(set(gold)):
+        n = sum(g == c for g in gold)
+        recs.append(sum(g == c and p == c for g, p in zip(gold, pred)) / n)
+    return round(sum(recs) / len(recs), 4) if recs else None
+
+
 def bench_api_test(rag_mode: str, embeddings: str, client) -> Optional[Dict[str, Any]]:
-    """Held-out tables collected from the OGD API and labelled by two people
-    (scripts/ogd_collect.py + scripts/ogd_import_labels.py).  None of them is in
-    the knowledge base, so this is a true test set."""
+    """Held-out tables collected from the OGD API (scripts/ogd_collect.py), annotated and split by
+    scripts/ogd_apply_annotations.py (or ogd_import_labels.py with two annotators).  None of them, and no
+    near-duplicate of them, is in the knowledge base, so this is a true test set.
+
+    Reports chart-type accuracy, per-class recall and balanced accuracy, plus ablations that switch off
+    the class-balanced retrieval vote and each scoring component."""
     path = ROOT / "data" / "eval" / "ogd_api_test.json"
     if not path.exists():
         return None
     from pipeline.table import Table
     data = json.loads(path.read_text(encoding="utf-8"))
     examples = list(load_examples())
-    rec = Recommender(examples, Retriever(examples, encoder=embeddings, client=client))
-    gold, pred, xs_ok, passes, cases = [], [], 0, 0, []
+    retriever = Retriever(examples, encoder=embeddings, client=client)
+    rec = Recommender(examples, retriever)
+    variants = {
+        "full system (balanced retrieval vote)": rec,
+        "without class balancing": Recommender(examples, retriever, balance=False),
+        "structure only": Recommender(examples, retriever, weights={"structure": 1, "retrieval": 0, "text": 0}),
+        "retrieval only (balanced)": Recommender(examples, retriever, weights={"structure": 0, "retrieval": 1, "text": 0}),
+        "retrieval only (unbalanced)": Recommender(examples, retriever, balance=False,
+                                                   weights={"structure": 0, "retrieval": 1, "text": 0}),
+    }
+    # Stress test for class imbalance: keep only 1 in 4 line examples in the knowledge base (about 4 bar : 1 line)
+    # and check whether line charts get drowned out, with and without the class-balanced vote.
+    lines = [e for e in examples if e.chart_type == "line"]
+    skewed = [e for e in examples if e.chart_type != "line"] + lines[::4]
+    skew_ret = Retriever(skewed, encoder=embeddings, client=client)
+    n_bar = sum(e.chart_type == "bar" for e in skewed)
+    tag = f"skewed KB ({n_bar} bar : {len(lines[::4])} line)"
+    variants[f"{tag}, balanced vote"] = Recommender(skewed, skew_ret)
+    variants[f"{tag}, unbalanced vote"] = Recommender(skewed, skew_ret, balance=False)
+    gold, pred, xs_ok, ys_ok, passes, cases = [], [], 0, 0, 0, []
+    abl: Dict[str, List[str]] = defaultdict(list)
     by_sector: Dict[str, List[int]] = defaultdict(lambda: [0, 0])
+    by_class_x: Dict[str, List[int]] = defaultdict(lambda: [0, 0])
     for e in data["examples"]:
         t = Table(e["table"]["columns"], e["table"]["rows"], e["table"].get("title", ""))
         try:
             m = map_axes(t, e["description"])
         except ValueError as exc:
             gold.append(e["chart_type"]); pred.append("error"); cases.append({"id": e["id"], "error": str(exc)})
+            for k in variants:
+                abl[k].append("error")
             by_sector[e.get("sector") or "?"][1] += 1
+            by_class_x[e["chart_type"]][1] += 1
             continue
         prof = build_profile(m, e["description"])
         r = rec.recommend(m, prof, e["description"], mode=rag_mode, client=client)
+        for k, v in variants.items():
+            abl[k].append(r.chart_type if v is rec else v.recommend(m, prof, e["description"]).chart_type)
         x_ok = _pred_x(m) == e["gold_x"]
-        ok = r.chart_type == e["chart_type"] and x_ok and _y_valid(m)
+        y_ok = _y_valid(m)
+        ok = r.chart_type == e["chart_type"] and x_ok and y_ok
         gold.append(e["chart_type"]); pred.append(r.chart_type)
-        xs_ok += x_ok; passes += ok
+        xs_ok += x_ok; ys_ok += y_ok; passes += ok
         by_sector[e.get("sector") or "?"][0] += ok
         by_sector[e.get("sector") or "?"][1] += 1
+        by_class_x[e["chart_type"]][0] += x_ok
+        by_class_x[e["chart_type"]][1] += 1
         cases.append({"id": e["id"], "sector": e.get("sector"), "gold_chart": e["chart_type"], "pred_chart": r.chart_type,
                       "gold_x": e["gold_x"], "pred_x": _pred_x(m), "pass": ok, "title": e["table"].get("title", "")[:90]})
     n = len(gold)
+    ablations = {k: {"chart_type": rate(sum(g == p for g, p in zip(gold, v)), n),
+                     "balanced_accuracy": balanced_accuracy(gold, v),
+                     "recall": {c: per_class(gold, v).get(c, {}).get("recall") for c in ("bar", "line")}}
+                 for k, v in abl.items()}
     return {"n": n, "label_stats": data.get("stats", {}), "chart_type": rate(sum(g == p for g, p in zip(gold, pred)), n),
-            "per_class": per_class(gold, pred), "x_axis": rate(xs_ok, n), "pass (type + x + y)": rate(passes, n),
+            "balanced_accuracy": balanced_accuracy(gold, pred),
+            "per_class": per_class(gold, pred), "x_axis": rate(xs_ok, n), "y_fields_valid": rate(ys_ok, n),
+            "pass (type + x + y)": rate(passes, n),
+            "x_axis_by_class": {k: rate(*v) for k, v in sorted(by_class_x.items())},
             "pass_by_sector": {k: f"{v[0]}/{v[1]}" for k, v in sorted(by_sector.items())},
-            "majority_baseline": rate(max(gold.count("bar"), gold.count("line")), n), "cases": cases}
+            "always_bar_baseline": {"chart_type": rate(gold.count("bar"), n), "balanced_accuracy": 0.5},
+            "majority_baseline": rate(max(gold.count("bar"), gold.count("line")), n),
+            "ablations": ablations, "cases": cases}
 
 
 # ----------------------------------------------------------------------------- report
@@ -370,14 +421,48 @@ def write_report(res: Dict[str, Any], path: Path) -> None:
     D = res.get("ogd_api_test")
     if D:
         st = D["label_stats"]
-        L += ["", f"## D. Held-out OGD API tables ({D['n']} tables, labelled by two annotators, never in the knowledge base)", "",
-              f"- Annotator agreement on chart type: {st.get('chart_agreement')} (Cohen's kappa {st.get('chart_cohen_kappa')}); "
-              f"on X axis: {st.get('x_agreement')}",
-              f"- Chart type: {pct(D['chart_type'])} (majority-class baseline {pct(D['majority_baseline'])}); "
-              f"macro-F1 {D['per_class']['macro_f1']:.3f}",
-              f"- X axis: {pct(D['x_axis'])}",
+        if st.get("single_annotator"):
+            who = (f"annotated by {st.get('annotator')}; "
+                   "silver labels, not human gold - see the caveat below")
+            agree = f"- {st.get('kept')} tables kept from {st.get('annotated')} annotated, {st.get('sectors')} sectors"
+        else:
+            who = "labelled by two independent annotators"
+            agree = (f"- Annotator agreement on chart type: {st.get('chart_agreement')} (Cohen's kappa "
+                     f"{st.get('chart_cohen_kappa')}); on X axis: {st.get('x_agreement')}")
+        pc = D["per_class"]
+        L += ["", f"## D. Held-out OGD API tables ({D['n']} tables, {who}; never in the knowledge base)", "",
+              agree,
+              f"- Test set: {pc.get('bar', {}).get('support', 0)} bar and {pc.get('line', {}).get('support', 0)} line "
+              f"tables; knowledge base: {st.get('train_bar/line', ['?', '?'])[0]} bar and "
+              f"{st.get('train_bar/line', ['?', '?'])[1]} line OGD API tables (plus the original 48). "
+              "Near-duplicate tables (same table for another state or year) are always on the same side of the split.",
+              f"- Chart type: {pct(D['chart_type'])}; **balanced accuracy {D['balanced_accuracy'] * 100:.1f}%** "
+              f"(always-bar baseline: {pct(D['always_bar_baseline']['chart_type'])}, balanced 50.0%); "
+              f"macro-F1 {pc['macro_f1']:.3f}",
+              f"- Recall: bar {pc.get('bar', {}).get('recall', 0) * 100:.1f}%, line "
+              f"{pc.get('line', {}).get('recall', 0) * 100:.1f}%; precision: bar "
+              f"{pc.get('bar', {}).get('precision', 0) * 100:.1f}%, line {pc.get('line', {}).get('precision', 0) * 100:.1f}%",
+              f"- X axis: {pct(D['x_axis'])} (bar tables {pct(D['x_axis_by_class'].get('bar', rate(0, 0)))}, "
+              f"line tables {pct(D['x_axis_by_class'].get('line', rate(0, 0)))})",
+              f"- Y fields valid (numeric measures only: no ID/serial column, no X column, no text): "
+              f"{pct(D['y_fields_valid'])}",
               f"- Pass (type + X + Y): {pct(D['pass (type + x + y)'])}",
-              "- Pass by sector: " + ", ".join(f"{k} {v}" for k, v in D["pass_by_sector"].items())]
+              "- Pass by sector: " + ", ".join(f"{k} {v}" for k, v in D["pass_by_sector"].items()),
+              "", "| Chart-type ablation | Accuracy | Balanced acc. | Bar recall | Line recall |", "|---|---|---|---|---|"]
+        for k, v in D["ablations"].items():
+            L.append(f"| {k} | {pct(v['chart_type'])} | {v['balanced_accuracy'] * 100:.1f}% | "
+                     f"{(v['recall']['bar'] or 0) * 100:.1f}% | {(v['recall']['line'] or 0) * 100:.1f}% |")
+        fails = [c for c in D["cases"] if not c.get("pass")]
+        if fails:
+            L += ["", "**Failed cases** (all listed):", "", "| Title | Gold | Pred | Gold X | Pred X |", "|---|---|---|---|---|"]
+            for c in fails:
+                L.append(f"| {(c.get('title') or c.get('id', ''))[:70].replace('|', '/')} | {c.get('gold_chart', '')} | "
+                         f"{c.get('pred_chart', c.get('error', ''))} | {c.get('gold_x', '')} | {c.get('pred_x', '')} |")
+        if st.get("single_annotator"):
+            L += ["- Caveat: the annotator followed a written guideline (time on X with >= 4 periods -> line; categories "
+                  "or <= 3 periods -> bar) that matches the system's own conventions, so chart-type accuracy here mostly "
+                  "measures whether the system reads real-world tables correctly (axis detection, pivoting, totals, IDs) "
+                  "rather than independent human preference. Benchmark A (team labels) is the independent check."]
     C = res["ogd_text"]
     L += ["", f"## C. OGD tables written out as prose ({C['n']} single-series tables, 3 templates)", "",
           f"- Table extracted exactly: {pct(C['extraction_exact'])}; mean cell F1 {C['cell_f1_mean']}",
@@ -405,10 +490,16 @@ def main() -> int:
 
     from pipeline.core import TextToChartPipeline
 
-    client = OllamaClient() if (args.llm or args.rag_mode == "llm" or args.embeddings != "tfidf") else None
+    # free hosted APIs have per-minute limits: let the evaluation wait them out instead of falling back to rules
+    os.environ.setdefault("LLM_MAX_RETRY_WAIT", "300")
+
+    client = make_llm_client() if (args.llm or args.rag_mode == "llm" or args.embeddings != "tfidf") else None
     if client and not client.available():
-        print(f"Ollama is not reachable at {client.host}. Start it with `ollama serve` and pull the models:\n"
-              f"  ollama pull {client.model}\n  ollama pull {client.embed_model}")
+        if type(client).__name__ == "OllamaClient":
+            print(f"Ollama not reachable at {client.host}: run `ollama serve` and `ollama pull {client.model}`.")
+        else:
+            print(f"Hosted LLM not reachable at {client.host} (model {client.model}): "
+                  f"{getattr(client, 'last_error', '') or 'unknown error'}")
         return 2
     name = args.name or ("offline" if not client else
                          f"{'llm' if args.llm else 'rules'}-{args.rag_mode}-{args.embeddings}")
@@ -444,10 +535,26 @@ def main() -> int:
           f"chart {pct(res['ogd_text']['chart_type_vs_ogd_label'])}")
     if res["ogd_api_test"]:
         d = res["ogd_api_test"]
-        print(f"[{name}] OGD API held-out ({d['n']}): chart {pct(d['chart_type'])}; X {pct(d['x_axis'])}; "
-              f"pass {pct(d['pass (type + x + y)'])}")
+        print(f"[{name}] OGD API held-out ({d['n']}): chart {pct(d['chart_type'])}; balanced "
+              f"{d['balanced_accuracy'] * 100:.1f}%; X {pct(d['x_axis'])}; pass {pct(d['pass (type + x + y)'])}")
+        for k, v in d["ablations"].items():
+            print(f"      {k:40s} acc {v['chart_type']['accuracy'] * 100:5.1f}%  balanced {v['balanced_accuracy'] * 100:5.1f}%"
+                  f"  bar {v['recall']['bar'] * 100:5.1f}%  line {v['recall']['line'] * 100:5.1f}%")
     else:
         print(f"[{name}] OGD API held-out: not available yet (run scripts/ogd_collect.py, label, ogd_import_labels.py)")
+    if args.llm:
+        keys = ("prompts_dev", "prompts_heldout", "prompts_heldout2")
+        used = sum(res[k]["extraction_methods"].get("llm", 0) for k in keys)
+        total = sum(res[k]["n"] for k in keys)
+        limited = sum(1 for k in keys for c in res[k]["cases"]
+                      if "HTTP 429" in (c.get("error") or "") + " ".join(c.get("warnings") or []))
+        print(f"LLM extraction used for {used}/{total} prompts (the rest: rules, either because their table was better "
+              f"grounded or because the LLM failed{'; ' + str(limited) + ' hit the rate limit' if limited else ''}).")
+        if not used:
+            errs = [c.get("error") or "; ".join(c.get("warnings") or []) for k in ("prompts_dev", "prompts_heldout", "prompts_heldout2")
+                    for c in res[k]["cases"] if c.get("error") or c.get("warnings")]
+            print("WARNING: the LLM was never used for extraction - every prompt fell back to the rules, so these are the "
+                  "offline numbers. First problem: " + (errs[0][:300] if errs else "unknown"))
     print(f"report: {RESULTS / f'report_{name}.md'}")
     return 0
 

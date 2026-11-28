@@ -1,0 +1,2386 @@
+{
+ "annotator": "single annotator, written guideline",
+ "guideline": "X = the column that names what each row is (state, year, item). If the periods are spread across column headers, the title is about change over time with >= 4 periods and there are only a few rows (<= 8 series), X = __period_columns__; with many rows (states, countries, banks...) X stays the row column. Chart = line when X is time (years, months, quarters, plan periods) with >= 4 points, otherwise bar. Skip tables without real numbers, with < 3 data rows, with rows in different units, with two dimensions in the rows (e.g. state x year), or that are not chartable as one bar/line chart.",
+ "labels": {
+  "api-f4fd6f77-d45a-44d5-be1c-d7e34dcd2801": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-7c3f8a0f-39bc-4fd2-b90f-842459689158": {
+   "chart": "bar",
+   "x": "State",
+   "note": ""
+  },
+  "api-646dd6c6-1673-4f9a-bf73-3580c01dcb32": {
+   "chart": "bar",
+   "x": "Name of the States/UTs",
+   "note": ""
+  },
+  "api-10b12455-dae8-44ec-8468-2596cf8a3087": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-242b6809-1253-4eaf-9349-ebf3c6c92481": {
+   "chart": "bar",
+   "x": "Name of the Court",
+   "note": ""
+  },
+  "api-96d89d24-26b4-43e1-a88d-d43b10884dfd": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-231d21e5-0793-4e85-8e1f-fe5dd46ce977": {
+   "chart": "bar",
+   "x": "Name of State/UT",
+   "note": ""
+  },
+  "api-beaa79f0-07aa-483d-9b9b-010b76cae872": {
+   "chart": "bar",
+   "x": "State",
+   "note": ""
+  },
+  "api-f27ddb02-eb3a-4681-934f-a48be289f0cf": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-6a375bb7-50a5-439f-9b5f-f54437a6a710": {
+   "chart": "bar",
+   "x": "State",
+   "note": ""
+  },
+  "api-dc5980e4-5207-40b3-a2f0-be8f88e78b98": {
+   "chart": "bar",
+   "x": "States",
+   "note": ""
+  },
+  "api-b8d1aa87-b639-4343-851c-deb2befb37e8": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-503ff669-515d-4e92-b912-d1e90246caea": {
+   "chart": "bar",
+   "x": "Year",
+   "note": ""
+  },
+  "api-b2c16544-a3a4-4745-959d-5de2221070fb": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-ca2f9a87-ade8-4eb3-abea-62f8647b0e24": {
+   "chart": "bar",
+   "x": "Airlines",
+   "note": ""
+  },
+  "api-6b137243-b6b4-408f-8c0f-c62c040a43a3": {
+   "chart": "bar",
+   "x": "Name of the High Courts",
+   "note": ""
+  },
+  "api-9f7cef7e-a24c-40d6-ae3a-1f5d1fae1ba9": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-9c5a1e8a-b9dd-48ca-b322-7e470b6773d5": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-b681f653-3988-47e7-95e0-e537df88b021": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-e6f18076-686c-41f0-b474-44e48fb53d6a": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-fa27a48a-5b57-4fe4-bfc6-603cf03a6c32": {
+   "chart": "bar",
+   "x": "State",
+   "note": ""
+  },
+  "api-b71231e9-b8cc-40d0-8cd2-065091da2977": {
+   "chart": "bar",
+   "x": "State",
+   "note": ""
+  },
+  "api-ecbc17d2-44b8-444e-8090-23b545f16491": {
+   "chart": "line",
+   "x": "Financial Year",
+   "note": ""
+  },
+  "api-fcf1ab65-e325-428f-94ec-0e9ce16b178b": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-ca793fa2-59a7-42bf-b3ee-3855d2a750e0": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-ce324455-cd6e-43a4-b54b-de3ffd5801fe": {
+   "chart": "bar",
+   "x": "Year",
+   "note": ""
+  },
+  "api-b7bc1ef2-4c89-436b-913d-c0aa4e67c2e4": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-60a405d8-6cf8-4ff6-bcef-c288988bfae3": {
+   "chart": "bar",
+   "x": "Cause of Death",
+   "note": ""
+  },
+  "api-2b6a2d40-8be3-4f4b-9100-646ecceb4d15": {
+   "chart": "bar",
+   "x": "State",
+   "note": ""
+  },
+  "api-6b83dc2e-f558-4f5c-aa18-7cb788bb1ce2": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-f641882f-2bb9-4f0e-97da-3c613ff0a688": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-3c77c4e7-f5fe-4274-804f-76f8ac61b091": {
+   "chart": "bar",
+   "x": "Year",
+   "note": ""
+  },
+  "api-24305a8a-93e4-4ebc-beb0-a6ee5da5cb9d": {
+   "chart": "bar",
+   "x": "Year",
+   "note": ""
+  },
+  "api-1bc5dba9-9f92-4f02-86b9-f5811619ba87": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-b9a5832c-47fc-4e3f-9083-eb80b07868bb": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-92610a48-bdcb-4298-9b46-3fe2db1794fd": {
+   "chart": "bar",
+   "x": "India/State/UT",
+   "note": ""
+  },
+  "api-f24a4f2a-3e23-4df8-a591-31f74245ca80": {
+   "chart": "bar",
+   "x": "Name of States to whom Funds are released",
+   "note": ""
+  },
+  "api-96b7f827-9962-42ef-8e76-bdd73bc768f6": {
+   "chart": "bar",
+   "x": "Region",
+   "note": ""
+  },
+  "api-9df61e92-431e-4d4d-8af4-76d580a6c5aa": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-15d63c29-0816-4a5a-8b66-6707e4cd5274": {
+   "chart": "skip",
+   "x": "",
+   "note": "two dimensions in the rows (the X column repeats)"
+  },
+  "api-c0350589-65a7-4166-996a-ba5845c398fe": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-848d6eb2-c672-4783-992a-11a75a56f1bd": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-e348bfec-c8c3-4cc7-ab71-ee278cc71291": {
+   "chart": "bar",
+   "x": "State/UT Authority",
+   "note": ""
+  },
+  "api-e8c91708-58b1-491a-9686-387556221337": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-f3d24704-471a-4e58-9b84-12560d4c264f": {
+   "chart": "line",
+   "x": "Financial Years",
+   "note": ""
+  },
+  "api-6adac2fa-d94a-4bcb-bf21-9d5de7fbe30a": {
+   "chart": "skip",
+   "x": "",
+   "note": "two dimensions in the rows (the X column repeats)"
+  },
+  "api-70cb2324-102d-45f1-9ef5-041865d84f60": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-0cf9c960-908d-438e-a162-08c7e589772b": {
+   "chart": "bar",
+   "x": "Railways",
+   "note": ""
+  },
+  "api-09041668-f02e-49b5-bff6-335b68426960": {
+   "chart": "line",
+   "x": "Period",
+   "note": ""
+  },
+  "api-ead11412-e2d0-4a02-be22-f227f26acfba": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-76671d62-ae05-4aa1-8919-004303e0b116": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-2949a044-f4c6-4faf-b1af-108badd4434f": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-f9bee478-460b-4b31-a883-cda9d22632be": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-31939bbe-769a-4f93-b407-372842fae764": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-7f5aad6a-d810-475f-85e4-cbf52051abce": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-2af1721b-c2ee-467d-9c5e-56ddd5c5d3fe": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-cec686e5-c860-4cbe-a59e-617e55038f3e": {
+   "chart": "bar",
+   "x": "Metropolitan Cities",
+   "note": ""
+  },
+  "api-e18efe9d-05d8-4224-a780-89502d037c24": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-d14f867f-bd01-4bd2-a49b-ae637536d580": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-a825fcc5-15bb-4f97-a59f-94ecdaa5cc08": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-03deb26c-756e-4b2d-b99e-c8629e84a1e4": {
+   "chart": "bar",
+   "x": "Smart City",
+   "note": ""
+  },
+  "api-9908cf07-9d16-449f-ab6b-f4df23c7ac6d": {
+   "chart": "skip",
+   "x": "",
+   "note": "two dimensions in the rows (the X column repeats)"
+  },
+  "api-29457a36-0d14-4002-860b-092d87046c60": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-1c9aa186-e24f-45ca-b99c-e5c755e364fa": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-de22ed1d-01cb-47f7-a79c-5169edd454af": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-5db4a9a9-57cc-4380-8b80-1b2a84b65eda": {
+   "chart": "skip",
+   "x": "",
+   "note": "two dimensions (scheme x released/utilized) in the rows"
+  },
+  "api-e47f5fc0-9591-41e1-aca0-5eef039285fa": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-718f556a-f7da-4866-a09d-4c5720fab6f1": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-eeb88942-e201-492f-830d-54897d89fd58": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-f3d7008e-2823-4023-889a-d6ae6c0b66f5": {
+   "chart": "bar",
+   "x": "Components",
+   "note": ""
+  },
+  "api-a6b1cbe2-ffc0-47ba-9b01-bad31b99d0e7": {
+   "chart": "bar",
+   "x": "Company Name",
+   "note": ""
+  },
+  "api-605c4b6d-d53d-4192-a8ac-9e42ba6b55a2": {
+   "chart": "bar",
+   "x": "Name of the Programme",
+   "note": ""
+  },
+  "api-e447adc3-972f-41bf-85f8-46d306f5a312": {
+   "chart": "bar",
+   "x": "Arm/Service",
+   "note": ""
+  },
+  "api-d0060c37-9d9d-44d9-bfa1-2d19b12f5237": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-0b453a0e-331f-4017-b350-0f1e1848d0b8": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-9cffd2fc-7d7a-4f74-b589-7084beb04d20": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-43e5244f-7270-4ad5-9817-2d7792f44224": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-4f866b68-8049-4881-bb3c-2264789d737b": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-ac8ab7a2-6a1e-4112-a85f-bfe1f59d4a52": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-5ac90d35-51b4-4b99-992f-6727a7c86ba8": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-948d4dd3-0c1b-462f-9af1-e3ba3da321f1": {
+   "chart": "line",
+   "x": "Financial Year",
+   "note": ""
+  },
+  "api-b59ba906-94e8-4b57-89ce-9ac6b1688d30": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-924180af-b7ab-4484-8d21-baef51b728b5": {
+   "chart": "bar",
+   "x": "G20 Countries",
+   "note": ""
+  },
+  "api-885cd38d-f120-4203-8089-6131b80936d2": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-a20d5ecf-9595-4276-8da6-05b18bebca8d": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-dfc1c59c-3eec-4306-a0e7-2d06d276dd52": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-e946759b-ed59-4c59-aba3-31079fa24cba": {
+   "chart": "line",
+   "x": "__period_columns__",
+   "note": ""
+  },
+  "api-84b3f1e8-94f8-4dab-b430-74d5afb40156": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-0b66a867-bb02-4a09-a4d1-469ac8930137": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-4ed8be48-72ca-4b99-9979-927a48e9b5f7": {
+   "chart": "line",
+   "x": "Beneficiaries as on",
+   "note": ""
+  },
+  "api-3fdfd90a-37bc-421f-ac01-bc77b735fbc3": {
+   "chart": "line",
+   "x": "Financial Year",
+   "note": ""
+  },
+  "api-23b2e717-a8ad-40ea-bca6-0dd373991eb9": {
+   "chart": "bar",
+   "x": "Category",
+   "note": ""
+  },
+  "api-afdfe269-55a0-466d-8f7d-10b7ce91315c": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-d5bda232-dd1f-4892-9bdb-a0d9750acdee": {
+   "chart": "bar",
+   "x": "Year",
+   "note": ""
+  },
+  "api-f5b39202-90ee-45f9-9144-0f660f04e3ff": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-277ededd-3ef6-46eb-8342-691dd3debefd": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-929e1042-c576-4688-9775-2bc7a5c3eec8": {
+   "chart": "bar",
+   "x": "Year",
+   "note": ""
+  },
+  "api-ca062853-d5b9-44e7-9915-689188fb37be": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-486bdf9f-d85e-4886-b88a-fad67f76fce6": {
+   "chart": "line",
+   "x": "Financial Year",
+   "note": ""
+  },
+  "api-60879de4-caa2-455f-b27b-eca5566434fe": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-ce85c401-13c6-4b54-b0b7-d48f8bfcbd59": {
+   "chart": "bar",
+   "x": "States",
+   "note": ""
+  },
+  "api-f244cd13-809d-4005-80d3-5b65098c29a9": {
+   "chart": "bar",
+   "x": "State",
+   "note": ""
+  },
+  "api-32f2e9bd-1354-46d7-aab1-da2a59268523": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-25256135-df9c-4448-b02b-37c9bbed5da8": {
+   "chart": "line",
+   "x": "Year  (March to February)",
+   "note": ""
+  },
+  "api-731f522d-a11e-4bc4-98d4-0155f6f091c5": {
+   "chart": "line",
+   "x": "Year (March to February)",
+   "note": ""
+  },
+  "api-f20d7d45-e3d8-4603-bc79-15a3d0db1f9a": {
+   "chart": "bar",
+   "x": "District",
+   "note": ""
+  },
+  "api-1cb5d0c1-171a-45ec-ab6c-c02adf39982d": {
+   "chart": "bar",
+   "x": "District",
+   "note": ""
+  },
+  "api-3824d695-a4cb-444e-bd29-d03293e57e86": {
+   "chart": "bar",
+   "x": "District",
+   "note": ""
+  },
+  "api-6bde27a3-8529-4f7d-986a-974fe221a939": {
+   "chart": "bar",
+   "x": "Food commodity",
+   "note": ""
+  },
+  "api-82a0ae9e-750d-4b3c-a70b-cffccba68c4f": {
+   "chart": "line",
+   "x": "__period_columns__",
+   "note": ""
+  },
+  "api-bd3890fa-8338-4d68-a834-b65acdb2f6a0": {
+   "chart": "bar",
+   "x": "Crop",
+   "note": ""
+  },
+  "api-3e086045-7b42-4237-a659-772ebf1cf482": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-98cb1d16-7976-474d-8653-f412c82813c0": {
+   "chart": "line",
+   "x": "Year - (March to February)",
+   "note": ""
+  },
+  "api-eb85053e-ddea-4417-bba6-ab574ad74cbd": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-2e5c8c7e-8009-4155-a462-b7bbe261f686": {
+   "chart": "bar",
+   "x": "States/Uts",
+   "note": ""
+  },
+  "api-063c6aa7-62d8-4b45-b5c2-3b8fae63ea91": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-855b0a9f-6a0b-48f6-8abf-fad8a8f8be65": {
+   "chart": "bar",
+   "x": "States/Uts",
+   "note": ""
+  },
+  "api-93ce070d-1ea1-4a75-a347-7357f2a3e2b3": {
+   "chart": "bar",
+   "x": "States/ UT",
+   "note": ""
+  },
+  "api-6dd6082d-2872-4126-838a-3fc6cdc17eef": {
+   "chart": "skip",
+   "x": "",
+   "note": "several rows per district (one per facility type); not a single chartable series"
+  },
+  "api-1d7fda12-0977-4048-a843-849348e8ec67": {
+   "chart": "skip",
+   "x": "",
+   "note": "several rows per district (one per facility type); not a single chartable series"
+  },
+  "api-bf291a61-b00c-4bd8-b2b5-06ba9f0c1ea8": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-35759445-45f5-4d6e-9ed9-a9fc6ee8edf3": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-da87d1a4-b66e-4508-babd-54eaf7aee483": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-eb67656a-8388-4d42-968f-87693a94a283": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-1ef8d220-50b0-4a16-ba99-c1cf8b9cee87": {
+   "chart": "skip",
+   "x": "",
+   "note": "several rows per district (one per facility type); not a single chartable series"
+  },
+  "api-b69861f6-bf3e-465b-bf2b-e915944c4845": {
+   "chart": "skip",
+   "x": "",
+   "note": "several rows per district (one per facility type); not a single chartable series"
+  },
+  "api-04ab293d-8e39-4f43-b571-7b00a370a04b": {
+   "chart": "bar",
+   "x": "Depth Range (m)",
+   "note": ""
+  },
+  "api-c2b0aa84-1dfc-4b89-b6a5-43e76d1d99b7": {
+   "chart": "bar",
+   "x": "Category",
+   "note": ""
+  },
+  "api-f386e8df-733b-4c63-9b83-11e46455ac6f": {
+   "chart": "bar",
+   "x": "Sources of Borrowing",
+   "note": ""
+  },
+  "api-6fec34db-d285-498c-8304-509f030b1c23": {
+   "chart": "skip",
+   "x": "",
+   "note": "several rows per district (one per facility type); not a single chartable series"
+  },
+  "api-e6e94a3b-86e1-4c91-8eed-2e82d37706ed": {
+   "chart": "skip",
+   "x": "",
+   "note": "several rows per district (one per facility type); not a single chartable series"
+  },
+  "api-856a8c95-28df-4b44-b8e0-b4e2e26fd118": {
+   "chart": "skip",
+   "x": "",
+   "note": "indicator rows in different units; not one comparable series"
+  },
+  "api-b28ab3a8-d927-4a20-9144-cc26fcf445ea": {
+   "chart": "skip",
+   "x": "",
+   "note": "indicator rows in different units; not one comparable series"
+  },
+  "api-7fba99b4-d1dc-471c-8049-ce38908ed5f5": {
+   "chart": "bar",
+   "x": "Category",
+   "note": ""
+  },
+  "api-c99fadcb-50d9-407f-ad4d-4affcfa1eb45": {
+   "chart": "bar",
+   "x": "Company",
+   "note": ""
+  },
+  "api-4e6977a8-f3dc-4b8c-9d66-8456de22e171": {
+   "chart": "skip",
+   "x": "",
+   "note": "one column mixes years and district names"
+  },
+  "api-c607d21f-181d-43cc-a024-e89015f4d654": {
+   "chart": "bar",
+   "x": "State Name/ UT Name",
+   "note": ""
+  },
+  "api-f69af1bf-0eef-47ce-8606-bc95687f1c53": {
+   "chart": "bar",
+   "x": "State Name/ UT Name",
+   "note": ""
+  },
+  "api-09731bbd-b62d-42f5-8604-bc56625e84e3": {
+   "chart": "bar",
+   "x": "STATE/Ut",
+   "note": ""
+  },
+  "api-53fe25e9-2c0e-4ae1-b6ab-ab6c44d58dc6": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-6fc89278-14fd-4538-8be1-90e3158e82d0": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-4462bd51-65e5-44c1-a4f0-7cd22a51925c": {
+   "chart": "bar",
+   "x": "State/ UTs",
+   "note": ""
+  },
+  "api-8e8cc605-5395-4691-a1c1-2921b15d31c0": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-3b66700e-3368-4a7f-975f-abfabe861501": {
+   "chart": "bar",
+   "x": "STATE/U.T.",
+   "note": ""
+  },
+  "api-4b9e75f0-1bd6-479e-80dc-1a0751092c93": {
+   "chart": "bar",
+   "x": "STATE/U.T.",
+   "note": ""
+  },
+  "api-06abe891-f49c-49c8-88f3-19fe6730fca6": {
+   "chart": "bar",
+   "x": "STATE/U.T.",
+   "note": ""
+  },
+  "api-90ccd5cf-8262-4dda-9079-c2ac06781da0": {
+   "chart": "bar",
+   "x": "STATE/U.T.",
+   "note": ""
+  },
+  "api-df775dde-532d-45e9-b82d-946e0e31e116": {
+   "chart": "bar",
+   "x": "STATE/U.T.",
+   "note": ""
+  },
+  "api-99949355-3d1a-4931-90cb-eee3fcb213dc": {
+   "chart": "bar",
+   "x": "STATE/U.T.",
+   "note": ""
+  },
+  "api-ef88609f-6e40-4fa9-8b91-aac678ddb668": {
+   "chart": "bar",
+   "x": "STATE/U.T.",
+   "note": ""
+  },
+  "api-f089277e-a781-4165-9875-6f070c52e76e": {
+   "chart": "bar",
+   "x": "STATE/U.T.",
+   "note": ""
+  },
+  "api-0f7b013a-a979-418e-84fb-c02fa93de01c": {
+   "chart": "bar",
+   "x": "STATE/U.T.",
+   "note": ""
+  },
+  "api-eab8beb9-8888-4615-81b3-ef32bb680709": {
+   "chart": "bar",
+   "x": "STATE/U.T.",
+   "note": ""
+  },
+  "api-9a8f0c4a-2c6d-4029-b005-01b163eb5a70": {
+   "chart": "bar",
+   "x": "India/State /UT",
+   "note": ""
+  },
+  "api-fde3c91e-e2c7-41d8-a863-00190e9784d1": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-f135afaf-099e-4c8b-a680-742810ef1355": {
+   "chart": "bar",
+   "x": "States/Union Territories",
+   "note": ""
+  },
+  "api-dd245d14-7396-4a0f-97d3-ae2e9bcba7e5": {
+   "chart": "bar",
+   "x": "STATE/U.T.",
+   "note": ""
+  },
+  "api-a9138e8a-abcf-460e-ad7c-5482162b8e2f": {
+   "chart": "bar",
+   "x": "STATE/U.T.",
+   "note": ""
+  },
+  "api-d999ae13-043d-4230-b89c-f1b7c1f53307": {
+   "chart": "bar",
+   "x": "STATE/U.T.",
+   "note": ""
+  },
+  "api-428857db-212b-43b0-8d1d-1eb00effa9bd": {
+   "chart": "bar",
+   "x": "STATE/U.T.",
+   "note": ""
+  },
+  "api-373ad8b7-c91b-485e-ba6c-a4d2d429292e": {
+   "chart": "bar",
+   "x": "Type of Reporting Entity",
+   "note": ""
+  },
+  "api-dc7d61e2-6702-4aaf-82c0-3540d09a2dde": {
+   "chart": "bar",
+   "x": "Indusry/Items",
+   "note": "10 rows -> X stays the row column"
+  },
+  "api-2eeae327-bbe7-45c8-a272-1d06b710521d": {
+   "chart": "bar",
+   "x": "Category",
+   "note": ""
+  },
+  "api-c5795094-91a9-449e-9652-cbffbff6e330": {
+   "chart": "bar",
+   "x": "Name of the Bank",
+   "note": ""
+  },
+  "api-fb4ee964-8bd3-4283-84ef-0ede989755b3": {
+   "chart": "bar",
+   "x": "Banks Name",
+   "note": ""
+  },
+  "api-f719ee5c-5025-4643-aa54-157d707d6077": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-4ae13c0a-f318-4346-82a4-3286b6e859e7": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-a8a74e15-3128-400c-bae4-1ef7ec24820e": {
+   "chart": "skip",
+   "x": "",
+   "note": "rows are parameters in different units (amounts, % growth, ratios)"
+  },
+  "api-13b6d0f6-7feb-4261-ab87-912bfb3034ab": {
+   "chart": "skip",
+   "x": "",
+   "note": "rows are parameters in different units (counts and amounts)"
+  },
+  "api-72ed3069-cb5b-4712-8080-586da022e3de": {
+   "chart": "skip",
+   "x": "",
+   "note": "rows are parameters in different units (amounts, % growth, ratios)"
+  },
+  "api-da3c096d-e452-4225-9669-d0dcb02d3a45": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-7feaca4c-eb2e-4095-9e89-d6d5b4c0c090": {
+   "chart": "skip",
+   "x": "",
+   "note": "rows are parameters in different units (amounts and % ratios)"
+  },
+  "api-705e8f88-6130-4589-86ee-cff17802245a": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-db31ef35-f13d-4a9b-8600-7ab1052374c9": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-07b564d1-2fe6-432d-87ef-811a86fd38da": {
+   "chart": "bar",
+   "x": "Parameters",
+   "note": ""
+  },
+  "api-2a8b737a-9fbe-49f5-aaf1-2a0393114192": {
+   "chart": "bar",
+   "x": "Parameters",
+   "note": ""
+  },
+  "api-e434a0a1-1ea2-41e6-a2ef-c26c408ead37": {
+   "chart": "bar",
+   "x": "Parameters",
+   "note": ""
+  },
+  "api-194b2c59-3c7f-4636-ae5c-86a0fe93f48f": {
+   "chart": "bar",
+   "x": "STATES/Uts",
+   "note": ""
+  },
+  "api-0a109fb5-1dfe-467c-acfa-26cd256e6273": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-563cf530-fa3c-4a56-807f-b6783f2de10f": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-827a4bbc-b021-4e3f-80a5-66103fcc338f": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-48af18bc-257d-4593-8e71-3e0fd18b42af": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-95df1e52-4b8d-4644-b69b-91e99a8618fb": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-72a0c2cb-9abb-483d-bdee-7d91cee73ee2": {
+   "chart": "bar",
+   "x": "Banks",
+   "note": ""
+  },
+  "api-d547d98d-04da-4c2d-98cf-fb81d998b542": {
+   "chart": "line",
+   "x": "Year (As on 31st March)",
+   "note": ""
+  },
+  "api-ccddb5b6-111a-44e8-8b96-968ee392637e": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-2bb75482-a1bb-4bac-9604-4d4cbfa55f93": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-e4ff398b-aad7-4a5a-b44b-9994ae811a63": {
+   "chart": "bar",
+   "x": "Type of Vehicles",
+   "note": ""
+  },
+  "api-2297dfd8-2ba7-49a6-b53f-8796568d4753": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-105ab1ed-e1a3-4942-9e8e-3c8bd34f8d90": {
+   "chart": "bar",
+   "x": "STATES / UTs",
+   "note": ""
+  },
+  "api-5514a092-fa52-4d74-8998-eb93be0dac69": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-c508f5bd-5983-4fb7-b6b9-d8937c7d9cf2": {
+   "chart": "bar",
+   "x": "STATES / UTS",
+   "note": ""
+  },
+  "api-d906f7fa-3003-4227-99a7-ff8cb47d564d": {
+   "chart": "bar",
+   "x": "Name of State Road Transport Undertaking (SRTU)",
+   "note": ""
+  },
+  "api-0e73e94b-bf57-4e1a-a23d-a15abd658bf2": {
+   "chart": "bar",
+   "x": "STATES / UTs",
+   "note": ""
+  },
+  "api-e45c50b4-cd6a-4d46-a258-4c68c45197c8": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-9a9a5996-6d9a-4f37-94cf-d24954bc4ef5": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-1df9296b-db0f-4007-b23a-82c611a1409f": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-72582ca7-c001-4245-afde-9a473a8dd5b7": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-fcc13100-dc2d-4715-aa00-8226be8f8442": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-e4d07942-2bd1-4167-bf91-fe4f29c82313": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-7c2d9bbb-6f6d-4dbb-ba46-c37d33282596": {
+   "chart": "bar",
+   "x": "Name of State/UT (Col.2)",
+   "note": ""
+  },
+  "api-a44738db-ed27-4c53-9448-42f21db3646f": {
+   "chart": "bar",
+   "x": "Commodity",
+   "note": ""
+  },
+  "api-d88ad7ef-1d87-47d1-a3eb-881dc9249588": {
+   "chart": "line",
+   "x": "Year/Ports",
+   "note": ""
+  },
+  "api-8d6c88bc-2724-487d-85e9-d80577ec1de4": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-6067d8a3-a132-463d-859d-4832eff36996": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-6b61aa25-dd9e-4d1f-ba2f-203fb743e6bb": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-8a876a60-be26-4e35-8036-10c0c2ab629b": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-5e06851a-8499-41f2-9d63-43fc38258bfe": {
+   "chart": "bar",
+   "x": "Name of State/UT (Col.2)",
+   "note": ""
+  },
+  "api-f69f8c7a-5ce0-4d63-8fed-0ec6ab8bee6c": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-36e87257-8e16-48ce-ac91-b155b3fa6820": {
+   "chart": "bar",
+   "x": "Category of Road",
+   "note": ""
+  },
+  "api-fc8d6c91-8d18-41f0-8f78-7df870840048": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-d2e7daa9-d8d1-4561-9f9f-3f466d5009bb": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-4f122950-6c13-45a5-ac32-93dfcea6528f": {
+   "chart": "bar",
+   "x": "State/ Uts",
+   "note": ""
+  },
+  "api-4f54636c-292a-41c5-9bb0-231271d686e7": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-a095a0b1-da00-4fe7-a7df-bd89cad1bc19": {
+   "chart": "skip",
+   "x": "",
+   "note": "transition matrix (2011 class x 2013 class), not a bar/line table"
+  },
+  "api-ed10bcf5-bbdf-4506-b00e-c5dcc558161b": {
+   "chart": "bar",
+   "x": "State/UTs",
+   "note": ""
+  },
+  "api-53c8db4f-f71f-4f40-a773-4a95d2f9c4ae": {
+   "chart": "bar",
+   "x": "State",
+   "note": ""
+  },
+  "api-c383a23e-57e9-4db6-bc8c-cfb04d1a38d6": {
+   "chart": "bar",
+   "x": "State",
+   "note": ""
+  },
+  "api-1e9569b9-3625-4c2e-a3d1-c2d1c7767491": {
+   "chart": "bar",
+   "x": "Industrial Cluster/Area",
+   "note": ""
+  },
+  "api-95944150-9ef3-457e-b991-0e4929d407b8": {
+   "chart": "line",
+   "x": "Five Year - Plan Period",
+   "note": ""
+  },
+  "api-cede62d5-9527-46ea-a3e6-76b1465136c8": {
+   "chart": "bar",
+   "x": "altitude_zone",
+   "note": ""
+  },
+  "api-742da9f6-39e7-4553-9bf6-e87cd182160c": {
+   "chart": "bar",
+   "x": "Location",
+   "note": ""
+  },
+  "api-fd07cd4e-95ca-459a-8a3a-68a950c57275": {
+   "chart": "bar",
+   "x": "States/ Uts",
+   "note": ""
+  },
+  "api-ab55cf0d-56f6-4d2d-9145-c526e6bc3cbb": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-58287031-8137-473d-bc65-5043b657a3fb": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-eedf766d-4005-4752-88b2-c0d4f0a93877": {
+   "chart": "bar",
+   "x": "State",
+   "note": ""
+  },
+  "api-150de1db-8cfc-46f4-b13e-c3f456bc277a": {
+   "chart": "bar",
+   "x": "State",
+   "note": ""
+  },
+  "api-4a2c805e-8c2b-467d-bcb6-7d36efba3465": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-83017b38-91fa-4a67-9270-061ca5aacd66": {
+   "chart": "bar",
+   "x": "States",
+   "note": ""
+  },
+  "api-11cf5928-3449-4d18-8ec1-cca3a4702cbf": {
+   "chart": "bar",
+   "x": "Industrial Cluster/Area",
+   "note": ""
+  },
+  "api-c5272cdf-2dd2-433e-badf-71ddcfd421c5": {
+   "chart": "bar",
+   "x": "States/UTs",
+   "note": ""
+  },
+  "api-b91dca24-12df-420e-816d-656464e5f3e8": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-a3388394-33cb-4e9e-b7da-78ff1c905dc3": {
+   "chart": "bar",
+   "x": "Location",
+   "note": ""
+  },
+  "api-6a477929-bdf1-4be2-8e8c-bcc1bf01f483": {
+   "chart": "bar",
+   "x": "States/Uts",
+   "note": ""
+  },
+  "api-89fb1d3e-e7f6-4730-9bd6-ed835f02f738": {
+   "chart": "line",
+   "x": "Five Year Plan Period",
+   "note": ""
+  },
+  "api-6a4f1cc1-9395-40f1-b9ca-2ec0d1be68a3": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-25744f6e-2e24-4252-a552-007643cdeb06": {
+   "chart": "skip",
+   "x": "",
+   "note": "two dimensions in the rows (the X column repeats)"
+  },
+  "api-fc53f5e6-8768-426f-b989-57c2f6e0b587": {
+   "chart": "bar",
+   "x": "Crime Head (Col.1)",
+   "note": ""
+  },
+  "api-a7152e67-e0e3-454a-af41-aadea57878e1": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-db2899aa-719d-4767-8fb7-b77bb720f2eb": {
+   "chart": "bar",
+   "x": "Crime Head",
+   "note": ""
+  },
+  "api-5a0dc805-eb4f-43c5-96d7-660312186306": {
+   "chart": "bar",
+   "x": "State/ UT Name",
+   "note": ""
+  },
+  "api-8212c04f-b4d5-4b9b-847f-243459f15090": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-7c10383e-5abc-490d-b555-20efca8c9af9": {
+   "chart": "bar",
+   "x": "State/UT (Col.3)",
+   "note": ""
+  },
+  "api-54937393-a32e-4001-acb3-a6640e1129da": {
+   "chart": "bar",
+   "x": "Crime Head (Col. 2)",
+   "note": ""
+  },
+  "api-fab17611-2e0d-4ff3-9b81-f40002549b07": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-2f171cd8-8040-45eb-b98c-1276b97ac2b5": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-39480de1-1cd1-4eba-b40f-5eef439a2520": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-eba0d2fe-4413-496c-8e43-1dbe17237819": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-b450a636-757b-4dca-8808-093a097faf2e": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-9598af58-3220-4eb8-87ff-e6f836698304": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-f2880d71-6e75-46d8-8497-5095b0d8163a": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-f23ffaae-919f-4b8c-b6d0-3fc3d97c6a3a": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-78b65163-a477-413e-82b6-beaff4b373c0": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-153e668e-5e4a-4f88-9f21-54d6097a955c": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-8d6dab3e-8444-4806-aa50-0128d8c1a28b": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-897556a5-4bc6-4ea3-a289-35aff5eaadb0": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-b3aef697-b017-43f5-9bb2-894f75883a29": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-78eac020-0e01-46ac-a085-0fdcd676a388": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-0b216d3f-cb66-425e-a69a-39b255493e77": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-ee4bec2b-0639-4cb2-b5a0-b360cbdda3e9": {
+   "chart": "bar",
+   "x": "Cause",
+   "note": ""
+  },
+  "api-1adf3f7d-e126-47b0-916a-9d2fe92d96a4": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-253545cc-51ba-4214-9d9e-6220e7cdb23b": {
+   "chart": "line",
+   "x": "__period_columns__",
+   "note": ""
+  },
+  "api-e48df1f8-9dc5-4bd1-a59c-ccd7b9314373": {
+   "chart": "bar",
+   "x": "District",
+   "note": ""
+  },
+  "api-9e355151-7632-4757-aa7d-320874773009": {
+   "chart": "bar",
+   "x": "Minimum Qualification",
+   "note": ""
+  },
+  "api-a8b23ee7-ee6b-4682-b292-8e1e4e0df315": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-d232c59d-e059-4771-8dff-c60ab2ee0303": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-12c54cc0-3307-4a83-b380-095948e1de49": {
+   "chart": "bar",
+   "x": "particulars",
+   "note": ""
+  },
+  "api-da491425-7863-44f3-9fd0-3882e87ae395": {
+   "chart": "bar",
+   "x": "typ",
+   "note": ""
+  },
+  "api-f29cc023-499c-44f2-8521-aaf21108f334": {
+   "chart": "bar",
+   "x": "Sectors",
+   "note": ""
+  },
+  "api-1817e9a6-98a3-4e2a-a05d-c2c7b047f6a0": {
+   "chart": "bar",
+   "x": "Primary_Occupation",
+   "note": ""
+  },
+  "api-0ebf6631-c943-410b-90f1-0bc26a129611": {
+   "chart": "skip",
+   "x": "",
+   "note": "rows are identified only by three columns together (type, area, gender)"
+  },
+  "api-2b626094-54f8-45ad-a7a4-ecdac222334d": {
+   "chart": "bar",
+   "x": "Minimum Qualification",
+   "note": ""
+  },
+  "api-7664e83b-3519-480e-a203-ccb37a6d6c5d": {
+   "chart": "bar",
+   "x": "Primary_Occupation",
+   "note": ""
+  },
+  "api-d0c6be78-40aa-4c8f-8229-f9712270547c": {
+   "chart": "line",
+   "x": "Year (Col. 1)",
+   "note": ""
+  },
+  "api-fddecdbd-f639-4e46-8426-6d6ab26f3950": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-3f9552dd-0779-4375-8f31-5f1f5f73e4cc": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-7a0288f8-7553-4d43-972b-8484ad7b4f65": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-d0df2e59-1048-4ac8-9cc3-501553338889": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-9702bfff-765e-4986-8717-f8913c276489": {
+   "chart": "bar",
+   "x": "Sector",
+   "note": ""
+  },
+  "api-6de4f0bd-8514-4fa3-a86f-e240a2d26eeb": {
+   "chart": "bar",
+   "x": "States",
+   "note": ""
+  },
+  "api-59dd3951-704a-4fa3-bf73-1aa94d679834": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-e0ca347e-bfe3-48f0-b6a6-cddfa072b12b": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-35c0986a-485b-4c96-8817-bc8b9e71915d": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-1d4f9533-4ab3-4b45-9d7a-9f73d7812c4c": {
+   "chart": "bar",
+   "x": "Districts",
+   "note": ""
+  },
+  "api-a79d3456-edcc-4c52-9be8-7682476cb64a": {
+   "chart": "bar",
+   "x": "States",
+   "note": ""
+  },
+  "api-15f8d282-76a9-4895-a9c2-31c0aa479056": {
+   "chart": "bar",
+   "x": "Particulars",
+   "note": ""
+  },
+  "api-3beaa7cf-279d-440c-a3c1-f8e5b8e3d550": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-ac8d0766-99ea-498c-baed-095388620df8": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-3508ab0d-9ae2-499a-9f4e-882c4a617528": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-2530fd27-0bbc-4a9d-a9d1-0445ab829839": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-6b8eeb61-a32d-4d61-a8c7-5d7308a17e18": {
+   "chart": "bar",
+   "x": "State /UT",
+   "note": ""
+  },
+  "api-4c5b41b2-ee08-4eb4-804f-b5c413bd74ea": {
+   "chart": "bar",
+   "x": "State Name",
+   "note": ""
+  },
+  "api-626f9732-a367-4735-bf34-4c7751ef2f9b": {
+   "chart": "bar",
+   "x": "Desciption",
+   "note": ""
+  },
+  "api-cee1dd31-6ce5-424e-95c6-68d37698a37c": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-fb044d2b-eaac-4222-a867-9b090f1144a1": {
+   "chart": "bar",
+   "x": "State/UT",
+   "note": ""
+  },
+  "api-c9771e84-83b9-4aff-bf23-a0cf6e1b8ca4": {
+   "chart": "skip",
+   "x": "",
+   "note": "rows are parameters in different units (Rs crore, %)"
+  },
+  "api-2ed5311e-adcc-44e9-a348-cec21978434e": {
+   "chart": "line",
+   "x": "__period_columns__",
+   "note": ""
+  },
+  "api-feaf6821-1922-445b-8135-43f38f468418": {
+   "chart": "skip",
+   "x": "",
+   "note": "rows switch units (Rs million / US$ million)"
+  },
+  "api-99d35a6a-f83f-4a9d-af04-0411cd70bc0e": {
+   "chart": "skip",
+   "x": "",
+   "note": "two dimensions in the rows (the X column repeats)"
+  },
+  "api-b644cae3-35d2-4435-b472-ad49519ed875": {
+   "chart": "skip",
+   "x": "",
+   "note": "the pipeline-name column is empty (all 0), rows cannot be told apart"
+  },
+  "api-23517c85-1f69-40a1-9ba8-b974f36d037d": {
+   "chart": "bar",
+   "x": "CPSEs",
+   "note": ""
+  },
+  "api-d1874cd7-45f0-4e0d-ba96-b468e1060ddb": {
+   "chart": "bar",
+   "x": "Area/State",
+   "note": ""
+  },
+  "api-d60e6f6e-de3c-4789-b00c-394bd65b16e6": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-11e29830-07b9-4ee5-a2c6-4b9199171ab4": {
+   "chart": "skip",
+   "x": "",
+   "note": "rows in different units (crores vs lakhs)"
+  },
+  "api-b39c72cf-5081-498f-a4f7-82ca2b7ec5a8": {
+   "chart": "bar",
+   "x": "Sectors",
+   "note": ""
+  },
+  "api-53fb4337-d4be-4270-bdcb-3ff85436fd4a": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-7a301434-7dd5-43e6-b0bb-d845783b7eae": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-057c8f51-9d85-4fec-82ab-e2145422fce2": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-f605a5c3-a895-41d8-8b1e-e08b85e7c8aa": {
+   "chart": "line",
+   "x": "year",
+   "note": ""
+  },
+  "api-b9087879-4497-455b-89d6-4fba8587e709": {
+   "chart": "bar",
+   "x": "Description",
+   "note": ""
+  },
+  "api-1ea6d8cd-5a1f-4333-9e2e-02a03fa49f1a": {
+   "chart": "bar",
+   "x": "STATES/UT",
+   "note": ""
+  },
+  "api-ab729995-a4c3-4f37-851b-1ede0c7ff32a": {
+   "chart": "bar",
+   "x": "State/U.T.",
+   "note": ""
+  },
+  "api-f2ac70b1-78e5-4d69-a242-5a007cbaa0c7": {
+   "chart": "bar",
+   "x": "Port name",
+   "note": ""
+  },
+  "api-a0abf786-0bd5-4919-8734-cbb238539837": {
+   "chart": "bar",
+   "x": "Economic Activity",
+   "note": ""
+  },
+  "api-04fecdfd-bf2b-4180-8976-e5999f997037": {
+   "chart": "bar",
+   "x": "Industrial Classification",
+   "note": ""
+  },
+  "api-73f8576b-54b4-4c28-b89a-021c4ac92bea": {
+   "chart": "bar",
+   "x": "Country",
+   "note": ""
+  },
+  "api-b651f642-ce7e-45fe-bb91-041926740e71": {
+   "chart": "bar",
+   "x": "Country",
+   "note": ""
+  },
+  "api-e05a3091-a5a7-4bdf-8c34-126b0f7e87b8": {
+   "chart": "line",
+   "x": "Month",
+   "note": ""
+  },
+  "api-e25ae4f6-4472-4ded-afd9-30d7851d5fe9": {
+   "chart": "skip",
+   "x": "",
+   "note": "the amount column holds years, table is malformed"
+  },
+  "api-f78b6428-08fb-4042-b5d6-4a262b36614f": {
+   "chart": "line",
+   "x": "Month",
+   "note": ""
+  },
+  "api-f629e371-9104-4a56-be21-80d508fdc55e": {
+   "chart": "line",
+   "x": "﻿Financial Year",
+   "note": ""
+  },
+  "api-1e1a2d15-98d9-42e7-b316-10430adee711": {
+   "chart": "bar",
+   "x": "Industry Group",
+   "note": ""
+  },
+  "api-293f8abf-c0b4-47b2-9bf7-41d5a84deb2c": {
+   "chart": "line",
+   "x": "Month",
+   "note": ""
+  },
+  "api-5162528a-a12a-43cb-bc82-63d48abe15fb": {
+   "chart": "line",
+   "x": "__period_columns__",
+   "note": ""
+  },
+  "api-8b780f26-ac4d-4c8c-8b71-5088d46aca99": {
+   "chart": "line",
+   "x": "__period_columns__",
+   "note": ""
+  },
+  "api-e141b0fa-edd6-44aa-aa9a-beb57632437f": {
+   "chart": "skip",
+   "x": "",
+   "note": "census table mixing area levels, rural/urban rows and codes"
+  },
+  "api-f001673e-60a7-4a51-9e27-3e001b7d9a19": {
+   "chart": "skip",
+   "x": "",
+   "note": "census table mixing area levels, rural/urban rows and codes"
+  },
+  "api-31f60713-7dd5-4d5d-9dda-0607844f94f2": {
+   "chart": "skip",
+   "x": "",
+   "note": "census table mixing area levels, rural/urban rows and codes"
+  },
+  "api-463fb52a-e0be-472b-9eff-33b4d9c3eb05": {
+   "chart": "skip",
+   "x": "",
+   "note": "census table mixing area levels, rural/urban rows and codes"
+  },
+  "api-e710a784-abfe-4948-88f9-82d659b52838": {
+   "chart": "skip",
+   "x": "",
+   "note": "census table mixing area levels, rural/urban rows and codes"
+  },
+  "api-67211249-a62b-440a-8631-f9ce059bd7d3": {
+   "chart": "skip",
+   "x": "",
+   "note": "census table mixing area levels, rural/urban rows and codes"
+  },
+  "api-580c345d-65aa-4894-8845-8c1fac454610": {
+   "chart": "skip",
+   "x": "",
+   "note": "census table mixing area levels, rural/urban rows and codes"
+  },
+  "api-0351d72a-c0f8-41b6-a1db-c3129b776830": {
+   "chart": "skip",
+   "x": "",
+   "note": "census table mixing area levels, rural/urban rows and codes"
+  },
+  "api-427a46da-50d6-470d-a7b8-c5640a481925": {
+   "chart": "skip",
+   "x": "",
+   "note": "census table mixing area levels, rural/urban rows and codes"
+  },
+  "api-25e839f7-1c39-4a30-9b69-eddd6eae15d7": {
+   "chart": "skip",
+   "x": "",
+   "note": "census table mixing area levels, rural/urban rows and codes"
+  },
+  "api-77654802-b6e1-4b81-b629-d24168556903": {
+   "chart": "skip",
+   "x": "",
+   "note": "census table mixing area levels, rural/urban rows and codes"
+  },
+  "api-dbeb961c-4aa9-4ca3-b98a-7e07ab4d547d": {
+   "chart": "skip",
+   "x": "",
+   "note": "census table mixing area levels, rural/urban rows and codes"
+  },
+  "api-1fcf9cec-4571-45f8-bcc8-5c56fd233385": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-72295b7f-d483-4b14-8750-fd7dbc0cc573": {
+   "chart": "line",
+   "x": "Years",
+   "note": ""
+  },
+  "api-4078a971-c177-4203-9a4c-0772460e4c22": {
+   "chart": "skip",
+   "x": "",
+   "note": "two dimensions (state x year) in the rows"
+  },
+  "api-df4e7a13-bac4-4cb6-9cf1-7a653b41a72f": {
+   "chart": "line",
+   "x": "Financial Years",
+   "note": ""
+  },
+  "api-5af1774e-164a-439b-92de-099a76211c71": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-659da511-01a5-477c-beea-2ca7d8c0885a": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-fe9dc33a-80bd-40bf-8ec7-269ee134c6eb": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-3b83e2ef-ddd7-43a1-8cc5-b180232a99c5": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-eae707e0-2447-4b38-91f7-b91faf4c499e": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-dd41c392-96f1-4d64-bf3b-fd7a403d96d8": {
+   "chart": "line",
+   "x": "Financial Year",
+   "note": ""
+  },
+  "api-390204e6-d491-4d50-8b1d-c71f5943bf23": {
+   "chart": "line",
+   "x": "Year (End-March)",
+   "note": ""
+  },
+  "api-74c78470-8ca0-41c7-8835-476ea0931dac": {
+   "chart": "line",
+   "x": "Financial Year",
+   "note": ""
+  },
+  "api-9eeab3e4-ef07-4dd5-9767-f977a4069550": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-f7b80efb-20c6-4ade-a5e9-dcd8dd298d30": {
+   "chart": "line",
+   "x": "Month",
+   "note": ""
+  },
+  "api-c0d29253-b0a2-41a5-85ea-3d12029110fc": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-3e0f7a48-c7a3-4d1e-92ce-50d1f3b49760": {
+   "chart": "line",
+   "x": "__period_columns__",
+   "note": ""
+  },
+  "api-b8f83e5d-23d9-45ae-8070-bdb2c9eede0e": {
+   "chart": "line",
+   "x": "Financial Year",
+   "note": ""
+  },
+  "api-4be25eb7-5120-4522-874f-837cd869e8fb": {
+   "chart": "line",
+   "x": "Financial Year",
+   "note": ""
+  },
+  "api-16c1875b-0670-421f-b33b-62c55b7f4984": {
+   "chart": "line",
+   "x": "Batch",
+   "note": ""
+  },
+  "api-f9394e87-b2dd-4090-bea8-5e217246fcd4": {
+   "chart": "line",
+   "x": "Financial Year",
+   "note": ""
+  },
+  "api-91dbb7c2-8c07-4e85-a62e-1220f8e2ad6f": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-861b0822-c7e9-46bf-ac55-29b2d982dbb8": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-68b52aaa-e8aa-4029-96aa-4ba7ae822bc1": {
+   "chart": "line",
+   "x": "Financial Year",
+   "note": ""
+  },
+  "api-a7c91905-890f-40d0-a1d6-23975f35c5ea": {
+   "chart": "line",
+   "x": "Financial Year",
+   "note": ""
+  },
+  "api-2352f050-7cdf-4bb8-9b63-bd972a39693b": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-4295e389-64bd-4d93-9c9f-a1bdf1b82ada": {
+   "chart": "line",
+   "x": "Month",
+   "note": ""
+  },
+  "api-99860757-26d1-4e65-bba3-f7fd07a4d762": {
+   "chart": "line",
+   "x": "Year.",
+   "note": ""
+  },
+  "api-f0686fec-8ece-4582-a04f-76624fc0b2e0": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-6b265749-bdff-4e80-9bef-a9f58e9eb1e0": {
+   "chart": "line",
+   "x": "Period",
+   "note": ""
+  },
+  "api-14054a5b-d44b-48b1-bb2f-ad2646790725": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-9e82b5e8-1e3e-4e7d-ad15-235860ed0aa4": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-08ef02cb-2c2a-4592-92ec-660908d0178f": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-2a4273fb-2739-46be-85c3-ba9d35baee6c": {
+   "chart": "bar",
+   "x": "Crops",
+   "note": ""
+  },
+  "api-dccda3df-1eef-448a-b430-042053e250d1": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-bd10b05c-7fc3-4bf2-b284-55bdb0feeaa9": {
+   "chart": "line",
+   "x": "__period_columns__",
+   "note": ""
+  },
+  "api-fd51ceee-69f2-4717-a1a7-9e40a0488950": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-6353c594-3fe4-4472-8cfd-c84aabadb01b": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-4d364f27-37fc-4e16-8217-d6e73a3d63b7": {
+   "chart": "skip",
+   "x": "",
+   "note": "rows are parameters in different units"
+  },
+  "api-1a505d66-9edd-43de-8b67-e7dc0090b0f6": {
+   "chart": "skip",
+   "x": "",
+   "note": "two dimensions (year x force) in the rows"
+  },
+  "api-628d8638-1cb6-4a64-8c34-ed0b49a54d4c": {
+   "chart": "skip",
+   "x": "",
+   "note": "rows cannot be told apart (category is NA for two product groups)"
+  },
+  "api-f8d048c5-66d2-4042-8a54-038ace5c3813": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-f1e00d60-1fd7-4f9b-ba00-325f32d3a9c4": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-ff0e72f0-3c93-49ad-8d1a-eef23f349756": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-b30ba3f9-801f-4a24-a2af-d9dc73739ebd": {
+   "chart": "line",
+   "x": "Financial Year",
+   "note": ""
+  },
+  "api-583d82a7-cbba-4048-9039-b17b457273b9": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-adf7d412-6a23-4d55-8b0e-58d01c4333b2": {
+   "chart": "line",
+   "x": "Financial Year (FY)",
+   "note": ""
+  },
+  "api-ff083eb3-854a-4241-85e0-e979112af1cc": {
+   "chart": "line",
+   "x": "Financial Year",
+   "note": ""
+  },
+  "api-74b21e62-3347-4e01-a5bf-56e12399b2d9": {
+   "chart": "line",
+   "x": "__period_columns__",
+   "note": ""
+  },
+  "api-dd5dc793-4eb2-41bd-87b4-fc60bbf9ff11": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-9a104751-74aa-4ed2-99e0-714ef7c601ca": {
+   "chart": "bar",
+   "x": "Name of Project",
+   "note": ""
+  },
+  "api-14332058-bb12-405b-93e6-067d8d781c43": {
+   "chart": "skip",
+   "x": "",
+   "note": "two dimensions (year x act) in the rows"
+  },
+  "api-1aca75d1-410c-4eaa-ba00-2cbf3a147995": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-f5c63235-419a-4017-b935-baffd3e96592": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-47c980cc-c6ca-402a-9f37-82103362bb58": {
+   "chart": "line",
+   "x": "Financial Year",
+   "note": ""
+  },
+  "api-7e003061-51ed-4cb0-a168-75257db79e37": {
+   "chart": "line",
+   "x": "Financial Year",
+   "note": ""
+  },
+  "api-9a8c4c01-ca1c-4bf1-8022-fd09561eab6d": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-1c7ba70e-89db-46d9-8e40-89f5942978bd": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-84b79782-52d6-42f0-91ba-f3d2c7c08f7f": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-ad3f9172-f880-4a55-ac02-2df8ab476534": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-cd5f14a4-881c-454a-a0f5-f888bf225a83": {
+   "chart": "line",
+   "x": "Financial Year",
+   "note": ""
+  },
+  "api-96b3df53-2881-4a78-8296-1aa0004e497e": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-4e5e11cf-de10-4e34-8f9d-602d11622467": {
+   "chart": "line",
+   "x": "Financial Year",
+   "note": ""
+  },
+  "api-26413b76-c626-45a1-b4a0-57d800dfe3c2": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-d292c06e-441d-473c-87cc-a78d59205563": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-e6fc88de-74a4-4f02-b1dc-7b50f72394f0": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-4afc3340-bfdf-4c62-bd73-f86861cc00b6": {
+   "chart": "line",
+   "x": "Financial Year",
+   "note": ""
+  },
+  "api-9eff2bc4-ab6c-48b9-9c3c-53535cfbc7fa": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-79408d8e-aa32-4f0e-8797-50d65d815aa3": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-abc5b1bf-a2e8-4385-8137-8f8e3fefff7c": {
+   "chart": "line",
+   "x": "Financial Year",
+   "note": ""
+  },
+  "api-9bcda33f-faf8-47e3-a701-b21cfb4c924e": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-832cc6d5-a4ea-42e4-b7c8-4fcfafba638a": {
+   "chart": "line",
+   "x": "Financial Year (April-March)",
+   "note": ""
+  },
+  "api-96c845a6-f591-46b1-9e09-3a34b1eb159f": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-36ced22d-151f-44de-98ee-22ba54c82a6d": {
+   "chart": "line",
+   "x": "Months",
+   "note": ""
+  },
+  "api-e242940d-63ba-4e4b-a162-9332452029db": {
+   "chart": "line",
+   "x": "Financial Year",
+   "note": ""
+  },
+  "api-f2922b4a-d85b-456c-9c1e-2cf1f4cf8b0a": {
+   "chart": "line",
+   "x": "Month",
+   "note": ""
+  },
+  "api-83af1aca-ad08-437e-a027-c3ca2637061f": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-2c2d4a1e-22b5-4846-9c29-53d6bb644510": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-fc77097d-d439-41fa-8db2-0fd207343ebb": {
+   "chart": "bar",
+   "x": "Category",
+   "note": ""
+  },
+  "api-8cf2d1f6-3b4f-481a-b207-446f88b8e4ed": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-f5affd0e-a37c-4b2d-9058-ea96b7fb5e00": {
+   "chart": "skip",
+   "x": "",
+   "note": "month and year are in separate columns (no single X column)"
+  },
+  "api-19409f48-bb23-49be-bff7-372ea23cced6": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-5559ebc5-70a7-4f4b-aa23-b2ee6e2ad3b5": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-1af707f7-c6c6-45a9-bb10-c7fd9d782390": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-c0362b04-0701-43bd-a608-c2410607b619": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-6724a80c-609e-4903-8cb3-75ec7e181a56": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-3f3c516c-1ec9-45e1-9a42-ea53ac93903e": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-883d891b-461e-4617-9f8d-44b284da382c": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-6865c0ec-6547-4082-bea9-029b94997023": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-5081a5a3-85c4-4e80-a603-8ebe82b2d492": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-de77a866-8fcd-4b24-9cd3-2d09a5f98559": {
+   "chart": "skip",
+   "x": "",
+   "note": "two dimensions (year x particulars) in the rows"
+  },
+  "api-63502041-04bb-470b-96f3-4e9376a1f95c": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-31406610-6d85-4f36-8794-d2072ff72bc5": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-72fefd06-61e0-46e8-a0b9-af460d403d32": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-6a6c8cdf-58c2-4b4c-98d2-4d8be1124124": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-f5fc3381-dfca-4b22-bf10-dd8f03996b05": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-a621ed89-b8f6-435a-a82f-c4e20ce3133b": {
+   "chart": "line",
+   "x": "Year (March to Feburary)",
+   "note": ""
+  },
+  "api-3be1d78e-f20d-486b-9db1-28a0870daa0c": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-4608b40f-2a10-4b3e-b55e-3ab61093d9a1": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-7310b02b-41b4-41e9-a99b-095fbe302532": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-698862cb-700e-4d06-8920-11cc69725696": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-5c719487-9db9-41a2-961e-0da3a30e9dc1": {
+   "chart": "bar",
+   "x": "Sub Head",
+   "note": ""
+  },
+  "api-8553687a-fdc9-44c3-ad29-8d430a0c31a3": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-d8509567-f507-4314-8175-e0f0f8fc725b": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-1abdb7b4-9db9-41ff-8b6f-e37f24a50c28": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-64a06584-154d-46a9-9b53-80f84c08ee22": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-d226daed-16a2-4f9e-9591-091b9de67752": {
+   "chart": "line",
+   "x": "Year (As on 31st March) (Col. 1)",
+   "note": ""
+  },
+  "api-4728bbdb-ccde-48ef-bbdb-b0adcc7751ec": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-eac13ea1-d6e8-416e-a37e-2bb33227a2c8": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-5fc5a0b8-5dd5-44d2-a7cb-1745f9388f68": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-a4c7c695-57c5-4b54-b883-76f6b9ae255b": {
+   "chart": "line",
+   "x": "Year (As on 31st March)",
+   "note": ""
+  },
+  "api-7467534a-961e-474a-8dc5-236c3635481f": {
+   "chart": "line",
+   "x": "Year (As on 31st March)",
+   "note": ""
+  },
+  "api-b134d9c2-cb8d-4b32-8576-5bc6d9473dab": {
+   "chart": "line",
+   "x": "Year/Ports",
+   "note": ""
+  },
+  "api-00559834-867e-404d-9def-942bb90b5e87": {
+   "chart": "line",
+   "x": "Year/Ports",
+   "note": ""
+  },
+  "api-d25f5173-f1b6-4694-b1f5-0cefe38e2696": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-8fce7bc5-42f8-485b-837a-48dc91bad8fb": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-a096617a-c503-486c-8595-bc8e5a992b95": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-33b9e812-f71e-44e0-9e40-038041727a45": {
+   "chart": "line",
+   "x": "Period",
+   "note": ""
+  },
+  "api-ee18aec0-f16a-40a7-b31f-f1afead81c76": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-1d859e98-f128-4ab3-9101-360511d3dd7f": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-15909dcd-33e2-4d5f-9fea-5d294e2cec6c": {
+   "chart": "line",
+   "x": "YEAR",
+   "note": ""
+  },
+  "api-0953b54d-2e83-472c-ac7d-22215223b09f": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-301b8885-c4b9-43e2-b6fa-fea4ea5ad9e2": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-ec049edc-05d8-47b1-babf-4bb656f895dd": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-3d28d3f4-62b6-4e88-b7e8-d3fd3122e2fa": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-80630093-587a-4665-98fc-328bafa2309e": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-6baabb6c-35bd-4e44-8785-42dc8ea3e503": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-2d5edd0d-727a-4604-bfe4-37d0798373ce": {
+   "chart": "line",
+   "x": "Year (Col.2)",
+   "note": ""
+  },
+  "api-4d18af3f-4583-4722-a09c-a4d4a14d8850": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-0eafed3c-e8b5-482e-ae3f-ce0b244294fa": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-29a36b65-c1e1-4c9c-834b-a9d6fa905087": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-b99a92ae-f031-4864-a65b-1cb56b05d363": {
+   "chart": "line",
+   "x": "year",
+   "note": ""
+  },
+  "api-9fac36cf-d212-4662-9b14-f0733b1ad6bc": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-e2762fc0-59c0-4291-9adf-602c212b2e2f": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-6e10248e-538d-4b9a-aeff-3bf5f459475c": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-45cd2d0e-dd9b-4d9d-b15d-d8d486213923": {
+   "chart": "line",
+   "x": "year",
+   "note": ""
+  },
+  "api-df5ca5c0-8860-4b84-a27a-8123eadfa830": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-e1af2710-e363-4a3d-8d73-28dd315b8bac": {
+   "chart": "line",
+   "x": "Year",
+   "note": ""
+  },
+  "api-f85eb76c-4826-4e09-b8bd-075884a72d3c": {
+   "chart": "skip",
+   "x": "",
+   "note": "two dimensions (category x year) in the rows"
+  },
+  "api-e411d673-61c3-4da4-949f-a6ef676705a8": {
+   "chart": "skip",
+   "x": "",
+   "note": "two dimensions (category x year) in the rows"
+  }
+ }
+}

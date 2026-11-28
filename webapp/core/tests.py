@@ -72,13 +72,13 @@ class ApiTests(TestCase):
         self.assertEqual(short.status_code, 400)
         self.assertEqual(self.client.get(reverse("api_visualization", args=[9999])).status_code, 404)
 
-    def test_unity_payload_has_no_nulls(self):
+    def test_flat_export_has_no_nulls(self):
         pk = self.post({"text": TEXT}).json()["id"]
         url = reverse("api_visualization", args=[pk])
         spec = self.client.get(url).json()
         spec["series"][0]["values"][1] = None
         self.client.put(url, data=json.dumps({"series": spec["series"]}), content_type="application/json")
-        u = self.client.get(reverse("api_unity_latest")).json()
+        u = self.client.get(reverse("api_export_latest")).json()
         self.assertEqual(u["id"], pk)
         self.assertEqual(u["series"][0]["values"][1], 0.0)
         self.assertTrue(u["series"][0]["missing"][1])

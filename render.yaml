@@ -17,5 +17,14 @@ services:
         generateValue: true
       - key: DJANGO_ALLOWED_HOSTS
         value: localhost
+      # LLM: Ollama cannot run on the free plan (512 MB RAM), so use a hosted OpenAI-compatible API.
       - key: USE_LLM
-        value: "0"   # no Ollama on Render; set to 1 and OLLAMA_HOST=<your Ollama URL> if you have one
+        value: "1"
+      - key: LLM_PROVIDER
+        value: openai
+      - key: LLM_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: LLM_MODEL
+        value: openai/gpt-oss-20b
+      - key: LLM_API_KEY
+        sync: false   # paste your Groq key in the Render dashboard; never commit it
