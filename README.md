@@ -7,7 +7,9 @@
 
 Type some numbers in plain English, for example *"the wheat yield was 42% in 2010, 47% in 2011 …"*, and get an interactive 3D **bar or line chart** you can explore on a laptop, in **VR** (headset) or in **AR** (Android phone). Nothing to install: open a link and press **Enter VR** or **Enter AR**.
 
-| Describe your numbers | Bar chart (state-wise data), a bar selected | Line chart (year-wise data) |
+**Live demo:** https://text-to-ar-vr.onrender.com (free tier: the first visit after idle takes about a minute to wake)
+
+| Home Page | 3D Bar chart | 3D Line chart |
 |---|---|---|
 | ![Home page](docs/screenshots/home.png) | ![3D bar chart](docs/screenshots/bar-chart.png) | ![3D line chart](docs/screenshots/line-chart.png) |
 
